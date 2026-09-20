@@ -15,6 +15,13 @@ export const tools: Tool[] = [
     group: "JSON & VERİ",
   },
   {
+    href: "/json-diff",
+    badge: "≠",
+    label: "JSON Karşılaştırıcı",
+    description: "İki JSON arasındaki semantik ve yapısal farklar",
+    group: "JSON & VERİ",
+  },
+  {
     href: "/converters",
     badge: "⇄",
     label: "Dönüştürücü",

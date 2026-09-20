@@ -26,6 +26,14 @@ if (typeof window !== "undefined") {
           ),
         );
       }
+      if (label === "typescript" || label === "javascript") {
+        return new Worker(
+          new URL(
+            "monaco-editor/esm/vs/language/typescript/ts.worker",
+            import.meta.url,
+          ),
+        );
+      }
       return new Worker(
         new URL("monaco-editor/esm/vs/editor/editor.worker", import.meta.url),
       );
@@ -41,14 +49,15 @@ export interface CodeEditorMarker {
   message: string;
 }
 
-interface CodeEditorProps {
+export interface CodeEditorProps {
   value: string;
   onChange?: (value: string) => void;
-  language?: "json" | "yaml" | "xml" | "plaintext";
+  language?: "json" | "yaml" | "xml" | "typescript" | "javascript" | "plaintext";
   readOnly?: boolean;
   markers?: CodeEditorMarker[];
   height?: string;
   ariaLabel?: string;
+  onMount?: (editor: monacoEditor.editor.IStandaloneCodeEditor, monaco: Monaco) => void;
 }
 
 const NO_MARKERS: CodeEditorMarker[] = [];
@@ -61,6 +70,7 @@ export function CodeEditor({
   markers = NO_MARKERS,
   height = "100%",
   ariaLabel,
+  onMount,
 }: CodeEditorProps) {
   const { resolvedTheme } = useTheme();
   const editorRef = useRef<monacoEditor.editor.IStandaloneCodeEditor | null>(
@@ -71,6 +81,7 @@ export function CodeEditor({
   const handleMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
     monacoRef.current = monaco;
+    onMount?.(editor, monaco);
   };
 
   useEffect(() => {
@@ -110,6 +121,9 @@ export function CodeEditor({
         scrollBeyondLastLine: false,
         automaticLayout: true,
         ariaLabel,
+        folding: true,
+        showFoldingControls: "always",
+        foldingStrategy: "indentation",
       }}
     />
   );
