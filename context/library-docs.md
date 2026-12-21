@@ -1,6 +1,6 @@
-# Library Docs: DevForge (Developer Utility Suite)
+# Library Docs: Toolstash (Developer Utility Suite)
 
-Bu doküman, DevForge projesinde kullanılan temel üçüncü parti kütüphaneleri, bunların ne amaçla kullanıldığını ve proje içi standart entegrasyon yöntemlerini açıklar.
+Bu doküman, Toolstash projesinde kullanılan temel üçüncü parti kütüphaneleri, bunların ne amaçla kullanıldığını ve proje içi standart entegrasyon yöntemlerini açıklar.
 
 ---
 

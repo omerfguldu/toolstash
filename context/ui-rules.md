@@ -1,6 +1,6 @@
-# UI Rules: DevForge (Developer Utility Suite)
+# UI Rules: Toolstash (Developer Utility Suite)
 
-Bu doküman, DevForge uygulamasının tasarım prototipinden elde edilen kuralları ve bu kurallar üzerine eklenen UX iyileştirme kararlarını tanımlar. Uygulamadaki tüm ekranlar bu kurallara uymak zorundadır.
+Bu doküman, Toolstash uygulamasının tasarım prototipinden elde edilen kuralları ve bu kurallar üzerine eklenen UX iyileştirme kararlarını tanımlar. Uygulamadaki tüm ekranlar bu kurallara uymak zorundadır.
 
 ---
 

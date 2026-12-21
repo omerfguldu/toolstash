@@ -1,4 +1,4 @@
-# Build Plan: DevForge (Developer Utility Suite)
+# Build Plan: Toolstash (Developer Utility Suite)
 
 Uygulamanın aşamalı olarak geliştirilmesi, hata takibini kolaylaştırmak ve erken sürümlerle test yapabilmek adına kritik önem taşır.
 

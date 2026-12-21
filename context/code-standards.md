@@ -1,4 +1,4 @@
-# Code Standards: DevForge (Developer Utility Suite)
+# Code Standards: Toolstash (Developer Utility Suite)
 
 ## 1. TypeScript & Tip Güvenliği
 

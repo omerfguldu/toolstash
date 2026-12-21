@@ -1,6 +1,6 @@
-# UI Registry: DevForge (Developer Utility Suite)
+# UI Registry: Toolstash (Developer Utility Suite)
 
-Bu doküman, DevForge prototipinde doğrulanmış ve geliştirme aşamasında aynen korunması gereken görsel kalıpları (visual patterns) ve CSS stil şablonlarını kaydeder.
+Bu doküman, Toolstash prototipinde doğrulanmış ve geliştirme aşamasında aynen korunması gereken görsel kalıpları (visual patterns) ve CSS stil şablonlarını kaydeder.
 
 ---
 

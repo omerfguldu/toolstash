@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #F6F7F9; -webkit-font-smoothing: antialiased; }
+    a { color: #4F46E5; text-decoration: none; }
+    a:hover { color: #3730A3; text-decoration: underline; }
+  </style>
+</helmet>
+
+<div style="font-family:'Geist',system-ui,sans-serif;color:#111318;max-width:1200px;margin:0 auto;padding:56px 40px 96px;display:flex;flex-direction:column;gap:72px;">
+
+  <!-- 01 HERO -->
+  <section data-screen-label="01 Logo" style="display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:720px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">TOOLSTASH · MARKA KILAVUZU v1</div>
+      <h1 style="font-size:36px;font-weight:700;letter-spacing:-0.03em;line-height:1.15;">Kendi araçlarının yığını</h1>
+      <p style="font-size:15px;color:#5B6270;line-height:1.6;text-wrap:pretty;">Logo, <span style="font-family:'JetBrains Mono',monospace;font-size:14px;">git stash</span> yığınından geliyor: araçlar üst üste duruyor, en üstteki yeşil katman yeni eklenen araç. Arayüzün mevcut indigo rengi olduğu gibi kalıyor.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;">
+      <div style="height:300px;border-radius:20px;background:#EEF0FE;display:flex;align-items:center;justify-content:center;gap:18px;">
+        <svg width="76" height="76" viewBox="0 0 48 48"><rect x="6" y="31" width="32" height="9" rx="3" fill="#312E81"></rect><rect x="6" y="20.5" width="32" height="9" rx="3" fill="#4F46E5"></rect><rect x="12" y="8" width="32" height="9" rx="3" fill="#34D399"></rect></svg>
+        <span style="font-size:62px;letter-spacing:-0.045em;line-height:1;display:flex;"><span style="font-weight:500;color:#6B6FA8;">tool</span><span style="font-weight:700;color:#111318;">stash</span></span>
+      </div>
+      <div style="height:300px;border-radius:20px;background:#0B0D12;display:flex;align-items:center;justify-content:center;gap:18px;">
+        <svg width="76" height="76" viewBox="0 0 48 48"><rect x="6" y="31" width="32" height="9" rx="3" fill="#A5B4FC"></rect><rect x="6" y="20.5" width="32" height="9" rx="3" fill="#818CF8"></rect><rect x="12" y="8" width="32" height="9" rx="3" fill="#34D399"></rect></svg>
+        <span style="font-size:62px;letter-spacing:-0.045em;line-height:1;display:flex;"><span style="font-weight:500;color:#8A90B8;">tool</span><span style="font-weight:700;color:#F1F2F6;">stash</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 ANATOMY -->
+  <section data-screen-label="02 Anatomi" style="display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">02 · ANATOMİ</div>
+      <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">Üç katman, tek kaydırma</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;">
+      <div style="background:#fff;border:1px solid #E4E6EB;border-radius:18px;padding:32px;display:flex;align-items:center;justify-content:center;">
+        <svg width="300" height="300" viewBox="-4 -4 56 56" fill="none">
+          <g stroke="#E4E6EB" stroke-width="0.15"><path d="M-4 8h56M-4 17h56M-4 20.5h56M-4 29.5h56M-4 31h56M-4 40h56M6-4v56M12-4v56M38-4v56M44-4v56"></path></g>
+          <rect x="6" y="31" width="32" height="9" rx="3" fill="#312E81"></rect>
+          <rect x="6" y="20.5" width="32" height="9" rx="3" fill="#4F46E5"></rect>
+          <rect x="12" y="8" width="32" height="9" rx="3" fill="#34D399"></rect>
+          <g stroke="#E4572E" stroke-width="0.35"><path d="M6 5.5h6M6 4.8v1.4M12 4.8v1.4"></path><path d="M46.5 20.5v9M45.8 20.5h1.4M45.8 29.5h1.4"></path><path d="M2.5 29.5v1.5"></path></g>
+          <text x="9" y="4" text-anchor="middle" font-family="JetBrains Mono" font-size="2" fill="#E4572E">6</text>
+          <text x="49" y="25.6" font-family="JetBrains Mono" font-size="2" fill="#E4572E">9</text>
+          <text x="1.6" y="31" text-anchor="end" font-family="JetBrains Mono" font-size="2" fill="#E4572E">1.5</text>
+        </svg>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:#fff;border:1px solid #E4E6EB;border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;">
+          <div style="width:14px;height:14px;border-radius:4px;background:#312E81;margin-top:3px;flex-shrink:0;"></div>
+          <div style="display:flex;flex-direction:column;gap:4px;"><div style="font-size:14px;font-weight:600;">Taban · #312E81</div><div style="font-size:13.5px;color:#5B6270;line-height:1.55;text-wrap:pretty;">En eski, en sık kullanılan araçlar. Yığının ağırlık merkezi, en koyu ton.</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E6EB;border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;">
+          <div style="width:14px;height:14px;border-radius:4px;background:#4F46E5;margin-top:3px;flex-shrink:0;"></div>
+          <div style="display:flex;flex-direction:column;gap:4px;"><div style="font-size:14px;font-weight:600;">Orta · #4F46E5</div><div style="font-size:13.5px;color:#5B6270;line-height:1.55;text-wrap:pretty;">Arayüzün ana rengi. Mevcut sidebar'daki aktif durumla aynı indigo.</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E6EB;border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start;">
+          <div style="width:14px;height:14px;border-radius:4px;background:#34D399;margin-top:3px;flex-shrink:0;"></div>
+          <div style="display:flex;flex-direction:column;gap:4px;"><div style="font-size:14px;font-weight:600;">Üst · #34D399</div><div style="font-size:13.5px;color:#5B6270;line-height:1.55;text-wrap:pretty;">Yığına yeni eklenen araç; bu yüzden 6 birim sağa kaymış, henüz yerine oturmamış. Kayma oranı hiç değişmez.</div></div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E6EB;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:4px;">
+          <div style="font-size:14px;font-weight:600;">Boşluk ve minimum boyut</div>
+          <div style="font-size:13.5px;color:#5B6270;line-height:1.55;text-wrap:pretty;">Logonun çevresinde en az bir çubuk yüksekliği kadar boşluk bırak. İşaret 20px'in altında kullanılmaz; daha küçük boyutlarda iki çubuklu favicon devreye girer.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 LOCKUPS -->
+  <section data-screen-label="03 Kullanımlar" style="display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">03 · KULLANIMLAR</div>
+      <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">Yatay logo, zemine göre</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="height:150px;border-radius:14px;background:#fff;border:1px solid #E4E6EB;display:flex;align-items:center;justify-content:center;gap:10px;">
+          <svg width="36" height="36" viewBox="0 0 48 48"><rect x="6" y="31" width="32" height="9" rx="3" fill="#312E81"></rect><rect x="6" y="20.5" width="32" height="9" rx="3" fill="#4F46E5"></rect><rect x="12" y="8" width="32" height="9" rx="3" fill="#34D399"></rect></svg>
+          <span style="font-size:30px;letter-spacing:-0.045em;display:flex;"><span style="font-weight:500;color:#6B6FA8;">tool</span><span style="font-weight:700;color:#111318;">stash</span></span>
+        </div>
+        <span style="font-size:12.5px;color:#5B6270;">Beyaz zemin · varsayılan</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="height:150px;border-radius:14px;background:#0B0D12;display:flex;align-items:center;justify-content:center;gap:10px;">
+          <svg width="36" height="36" viewBox="0 0 48 48"><rect x="6" y="31" width="32" height="9" rx="3" fill="#A5B4FC"></rect><rect x="6" y="20.5" width="32" height="9" rx="3" fill="#818CF8"></rect><rect x="12" y="8" width="32" height="9" rx="3" fill="#34D399"></rect></svg>
+          <span style="font-size:30px;letter-spacing:-0.045em;display:flex;"><span style="font-weight:500;color:#8A90B8;">tool</span><span style="font-weight:700;color:#F1F2F6;">stash</span></span>
+        </div>
+        <span style="font-size:12.5px;color:#5B6270;">Koyu tema</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="height:150px;border-radius:14px;background:#4F46E5;display:flex;align-items:center;justify-content:center;gap:10px;">
+          <svg width="36" height="36" viewBox="0 0 48 48"><rect x="6" y="31" width="32" height="9" rx="3" fill="#fff"></rect><rect x="6" y="20.5" width="32" height="9" rx="3" fill="#A5B4FC"></rect><rect x="12" y="8" width="32" height="9" rx="3" fill="#34D399"></rect></svg>
+          <span style="font-size:30px;letter-spacing:-0.045em;display:flex;"><span style="font-weight:500;color:#C7CBF7;">tool</span><span style="font-weight:700;color:#fff;">stash</span></span>
+        </div>
+        <span style="font-size:12.5px;color:#5B6270;">İndigo zemin</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="height:150px;border-radius:14px;background:#fff;border:1px solid #E4E6EB;display:flex;align-items:center;justify-content:center;gap:10px;">
+          <svg width="36" height="36" viewBox="0 0 48 48"><rect x="6" y="31" width="32" height="9" rx="3" fill="#111318"></rect><rect x="6" y="20.5" width="32" height="9" rx="3" fill="#111318" opacity="0.7"></rect><rect x="12" y="8" width="32" height="9" rx="3" fill="#111318" opacity="0.4"></rect></svg>
+          <span style="font-size:30px;letter-spacing:-0.045em;display:flex;"><span style="font-weight:500;color:#6B7080;">tool</span><span style="font-weight:700;color:#111318;">stash</span></span>
+        </div>
+        <span style="font-size:12.5px;color:#5B6270;">Tek renk · README, baskı</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 ICONS -->
+  <section data-screen-label="04 İkonlar" style="display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">04 · UYGULAMA İKONU VE FAVICON</div>
+      <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">Her boyutta okunur</h2>
+    </div>
+    <div style="background:#fff;border:1px solid #E4E6EB;border-radius:18px;padding:32px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:36px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <svg width="160" height="160" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#4F46E5"></rect><rect x="10" y="30" width="24" height="7" rx="2.5" fill="#fff"></rect><rect x="10" y="21.5" width="24" height="7" rx="2.5" fill="#A5B4FC"></rect><rect x="14" y="11.5" width="24" height="7" rx="2.5" fill="#34D399"></rect></svg>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6B7280;white-space:nowrap;">512 · PWA</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <svg width="90" height="90" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#4F46E5"></rect><rect x="10" y="30" width="24" height="7" rx="2.5" fill="#fff"></rect><rect x="10" y="21.5" width="24" height="7" rx="2.5" fill="#A5B4FC"></rect><rect x="14" y="11.5" width="24" height="7" rx="2.5" fill="#34D399"></rect></svg>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6B7280;white-space:nowrap;">180 · Apple</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <svg width="48" height="48" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#4F46E5"></rect><rect x="10" y="30" width="24" height="7" rx="2.5" fill="#fff"></rect><rect x="10" y="21.5" width="24" height="7" rx="2.5" fill="#A5B4FC"></rect><rect x="14" y="11.5" width="24" height="7" rx="2.5" fill="#34D399"></rect></svg>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6B7280;white-space:nowrap;">48</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <svg width="32" height="32" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#4F46E5"></rect><rect x="10" y="30" width="24" height="7" rx="2.5" fill="#fff"></rect><rect x="10" y="21.5" width="24" height="7" rx="2.5" fill="#A5B4FC"></rect><rect x="14" y="11.5" width="24" height="7" rx="2.5" fill="#34D399"></rect></svg>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6B7280;white-space:nowrap;">32</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <svg width="16" height="16" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#4F46E5"></rect><rect x="9" y="27" width="26" height="10" rx="3" fill="#fff"></rect><rect x="13" y="11" width="26" height="10" rx="3" fill="#34D399"></rect></svg>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#6B7280;white-space:nowrap;">16 · 2 çubuk</span>
+      </div>
+      <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#DEE1E7;border-radius:12px 12px 0 0;padding:8px 8px 0;display:flex;gap:4px;">
+          <div style="height:34px;background:#fff;border-radius:9px 9px 0 0;padding:0 12px;display:flex;align-items:center;gap:8px;min-width:0;">
+            <svg width="16" height="16" viewBox="0 0 48 48" style="flex-shrink:0;"><rect width="48" height="48" rx="11" fill="#4F46E5"></rect><rect x="9" y="27" width="26" height="10" rx="3" fill="#fff"></rect><rect x="13" y="11" width="26" height="10" rx="3" fill="#34D399"></rect></svg>
+            <span style="font-size:12.5px;color:#111318;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">JSON Suite · toolstash</span>
+          </div>
+          <div style="height:34px;padding:0 12px;display:flex;align-items:center;gap:8px;min-width:0;">
+            <div style="width:16px;height:16px;border-radius:4px;background:#9AA0AC;flex-shrink:0;"></div>
+            <span style="font-size:12.5px;color:#5B6270;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Pull requests</span>
+          </div>
+        </div>
+        <div style="background:#202124;border-radius:12px;padding:8px 8px 0;display:flex;gap:4px;">
+          <div style="height:34px;background:#35363A;border-radius:9px 9px 0 0;padding:0 12px;display:flex;align-items:center;gap:8px;min-width:0;">
+            <svg width="16" height="16" viewBox="0 0 48 48" style="flex-shrink:0;"><rect width="48" height="48" rx="11" fill="#4F46E5"></rect><rect x="9" y="27" width="26" height="10" rx="3" fill="#fff"></rect><rect x="13" y="11" width="26" height="10" rx="3" fill="#34D399"></rect></svg>
+            <span style="font-size:12.5px;color:#E8EAED;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">JWT Çözücü · toolstash</span>
+          </div>
+          <div style="height:34px;padding:0 12px;display:flex;align-items:center;gap:8px;min-width:0;">
+            <div style="width:16px;height:16px;border-radius:4px;background:#5F6368;flex-shrink:0;"></div>
+            <span style="font-size:12.5px;color:#9AA0A6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Vercel</span>
+          </div>
+        </div>
+        <span style="font-size:12.5px;color:#5B6270;">Sekmede açık ve koyu tarayıcıda</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 COLOR -->
+  <section data-screen-label="05 Renk" style="display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">05 · RENK</div>
+      <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">İndigo çalışır, yeşil işaret eder</h2>
+      <p style="font-size:14px;color:#5B6270;line-height:1.55;max-width:680px;text-wrap:pretty;">İndigo tüm etkileşimlerin rengi (butonlar, aktif menü, odak). Yeşil yalnızca "yeni" ve "başarılı" anlarında görünür; logodaki üst katmanla aynı anlamı taşır.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;">
+        <div style="display:flex;flex-direction:column;gap:6px;"><div style="height:64px;border-radius:10px;background:#EEF0FE;border:1px solid #E4E6EB;"></div><span style="font-size:12px;font-weight:600;">50</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#EEF0FE</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;"><div style="height:64px;border-radius:10px;background:#C7CBF7;"></div><span style="font-size:12px;font-weight:600;">200</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#C7CBF7</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;"><div style="height:64px;border-radius:10px;background:#A5B4FC;"></div><span style="font-size:12px;font-weight:600;">300</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#A5B4FC</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;"><div style="height:64px;border-radius:10px;background:#818CF8;"></div><span style="font-size:12px;font-weight:600;">400</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#818CF8</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;"><div style="height:64px;border-radius:10px;background:#4F46E5;box-shadow:0 0 0 2px #fff,0 0 0 4px #4F46E5;"></div><span style="font-size:12px;font-weight:600;">600 · ana</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#4F46E5</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;"><div style="height:64px;border-radius:10px;background:#4338CA;"></div><span style="font-size:12px;font-weight:600;">700</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#4338CA</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px;"><div style="height:64px;border-radius:10px;background:#312E81;"></div><span style="font-size:12px;font-weight:600;">900</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#312E81</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;">
+        <div style="background:#fff;border:1px solid #E4E6EB;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">VURGU · YENİ / BAŞARILI</div>
+          <div style="display:flex;gap:6px;">
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#D1FAE5;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#D1FAE5</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#34D399;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#34D399</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#047857;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#047857</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:600;color:#047857;background:#D1FAE5;border-radius:999px;padding:3px 9px;">Yeni</span>
+            <span style="font-size:12px;font-weight:600;color:#047857;background:#D1FAE5;border-radius:999px;padding:3px 9px;">Geçerli JSON</span>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E6EB;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">AÇIK TEMA · NÖTR</div>
+          <div style="display:flex;gap:6px;">
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#F6F7F9;border:1px solid #E4E6EB;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#F6F7F9</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#ECEDF0;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#ECEDF0</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#5B6270;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#5B6270</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#111318;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#111318</span></div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #E4E6EB;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">KOYU TEMA · NÖTR</div>
+          <div style="display:flex;gap:6px;">
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#0B0D12;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#0B0D12</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#12151C;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#12151C</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#1F2330;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#1F2330</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div style="height:44px;border-radius:8px;background:#E6E8EE;border:1px solid #E4E6EB;"></div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280;">#E6E8EE</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 TYPE -->
+  <section data-screen-label="06 Tipografi" style="display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">06 · TİPOGRAFİ</div>
+      <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">İki yazı tipi, mevcut arayüzle aynı</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;">
+      <div style="background:#fff;border:1px solid #E4E6EB;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:14px;font-weight:600;">Geist</span><span style="font-size:12px;color:#8A90A0;">Logo, başlık, arayüz</span></div>
+        <div style="font-size:44px;font-weight:700;letter-spacing:-0.04em;line-height:1;">Aa Ğğ Şş İı</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:#3D4350;">
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span>Logo "tool"</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280;">500 · −4.5%</span></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span>Logo "stash"</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280;">700 · −4.5%</span></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span>Başlık</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280;">700 · −2.5%</span></div>
+          <div style="display:flex;justify-content:space-between;gap:12px;"><span>Metin</span><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280;">400–500 · 13.5–14px</span></div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #E4E6EB;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;"><span style="font-size:14px;font-weight:600;">JetBrains Mono</span><span style="font-size:12px;color:#8A90A0;">Kod, veri, değerler</span></div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:600;letter-spacing:-0.03em;line-height:1.1;">{ "ok": true }</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;background:#F6F7F9;border-radius:10px;padding:12px 14px;color:#3D4350;"><span style="color:#8A90A0;">$</span> git stash push <span style="color:#4F46E5;">-m</span> <span style="color:#047857;">"yeni araç"</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 IN PRODUCT -->
+  <section data-screen-label="07 Arayüzde" style="display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">07 · ARAYÜZDE</div>
+      <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">Sidebar'da FnStack'in yerini alıyor</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;">
+      <div style="border-radius:16px;overflow:hidden;border:1px solid #E4E6EB;background:#fff;display:flex;flex-direction:column;">
+        <div style="height:56px;display:flex;align-items:center;gap:10px;padding:0 14px 0 18px;border-bottom:1px solid #ECEDF0;">
+          <svg width="28" height="28" viewBox="0 0 48 48" style="flex-shrink:0;"><rect width="48" height="48" rx="12" fill="#4F46E5"></rect><rect x="10" y="30" width="24" height="7" rx="2.5" fill="#fff"></rect><rect x="10" y="21.5" width="24" height="7" rx="2.5" fill="#A5B4FC"></rect><rect x="14" y="11.5" width="24" height="7" rx="2.5" fill="#34D399"></rect></svg>
+          <span style="font-size:16px;letter-spacing:-0.035em;flex:1;display:flex;"><span style="font-weight:500;color:#6B6FA8;">tool</span><span style="font-weight:700;color:#111318;">stash</span></span>
+        </div>
+        <div style="padding:14px 10px;display:flex;flex-direction:column;gap:2px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.07em;color:#8A90A0;padding:6px 10px;">JSON &amp; VERİ</div>
+          <div style="display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;background:#EEF0FE;color:#4338CA;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"></path><path d="M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"></path></svg>
+            <span style="flex:1;font-size:13.5px;font-weight:600;">JSON Suite</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:#3D4350;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-3-3"></path><path d="M20 16H5l3 3"></path></svg>
+            <span style="flex:1;font-size:13.5px;font-weight:500;">Dönüştürücü</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:#3D4350;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"></path></svg>
+            <span style="flex:1;font-size:13.5px;font-weight:500;">JWT Çözücü</span>
+            <span style="font-size:11px;font-weight:600;color:#047857;background:#D1FAE5;border-radius:999px;padding:2px 7px;">Yeni</span>
+          </div>
+        </div>
+      </div>
+      <div style="border-radius:16px;overflow:hidden;border:1px solid #1F2330;background:#12151C;display:flex;flex-direction:column;">
+        <div style="height:56px;display:flex;align-items:center;gap:10px;padding:0 14px 0 18px;border-bottom:1px solid #1F2330;">
+          <svg width="28" height="28" viewBox="0 0 48 48" style="flex-shrink:0;"><rect width="48" height="48" rx="12" fill="#4F46E5"></rect><rect x="10" y="30" width="24" height="7" rx="2.5" fill="#fff"></rect><rect x="10" y="21.5" width="24" height="7" rx="2.5" fill="#A5B4FC"></rect><rect x="14" y="11.5" width="24" height="7" rx="2.5" fill="#34D399"></rect></svg>
+          <span style="font-size:16px;letter-spacing:-0.035em;flex:1;display:flex;"><span style="font-weight:500;color:#8A90B8;">tool</span><span style="font-weight:700;color:#F1F2F6;">stash</span></span>
+        </div>
+        <div style="padding:14px 10px;display:flex;flex-direction:column;gap:2px;">
+          <div style="font-size:11px;font-weight:600;letter-spacing:0.07em;color:#6B7080;padding:6px 10px;">JSON &amp; VERİ</div>
+          <div style="display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;background:#1E1B4B;color:#C7CBF7;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"></path><path d="M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"></path></svg>
+            <span style="flex:1;font-size:13.5px;font-weight:600;">JSON Suite</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:#B4B9C6;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-3-3"></path><path d="M20 16H5l3 3"></path></svg>
+            <span style="flex:1;font-size:13.5px;font-weight:500;">Dönüştürücü</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;color:#B4B9C6;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"></path></svg>
+            <span style="flex:1;font-size:13.5px;font-weight:500;">JWT Çözücü</span>
+            <span style="font-size:11px;font-weight:600;color:#6EE7B7;background:#063A2B;border-radius:999px;padding:2px 7px;">Yeni</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 DONTS -->
+  <section data-screen-label="08 Yapma" style="display:flex;flex-direction:column;gap:24px;">
+    <div style="display:flex;flex-direction:column;gap:6px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.08em;color:#8A90A0;">08 · YAPMA</div>
+      <h2 style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">Logoyu bozan üç şey</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="height:130px;border-radius:14px;background:#fff;border:1px solid #E4E6EB;display:flex;align-items:center;justify-content:center;">
+          <svg width="64" height="64" viewBox="0 0 48 48"><rect x="6" y="31" width="32" height="9" rx="3" fill="#312E81"></rect><rect x="6" y="20.5" width="32" height="9" rx="3" fill="#4F46E5"></rect><rect x="6" y="10" width="32" height="9" rx="3" fill="#34D399"></rect></svg>
+        </div>
+        <span style="font-size:13px;color:#3D4350;line-height:1.5;"><span style="color:#DC2626;font-weight:600;">✕</span> Üst katmanı hizalama; kayma logonun anlamı.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="height:130px;border-radius:14px;background:#fff;border:1px solid #E4E6EB;display:flex;align-items:center;justify-content:center;">
+          <svg width="64" height="64" viewBox="0 0 48 48"><rect x="6" y="31" width="32" height="9" rx="3" fill="#34D399"></rect><rect x="6" y="20.5" width="32" height="9" rx="3" fill="#4F46E5"></rect><rect x="12" y="8" width="32" height="9" rx="3" fill="#312E81"></rect></svg>
+        </div>
+        <span style="font-size:13px;color:#3D4350;line-height:1.5;"><span style="color:#DC2626;font-weight:600;">✕</span> Renk sırasını değiştirme; yeşil hep en üstte.</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="height:130px;border-radius:14px;background:#fff;border:1px solid #E4E6EB;display:flex;align-items:center;justify-content:center;">
+          <span style="font-size:30px;font-weight:700;letter-spacing:-0.045em;color:#111318;">ToolStash</span>
+        </div>
+        <span style="font-size:13px;color:#3D4350;line-height:1.5;"><span style="color:#DC2626;font-weight:600;">✕</span> Büyük harf ve tek ağırlık kullanma; yazı hep küçük harf, iki ağırlık.</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+</body>
+</html>

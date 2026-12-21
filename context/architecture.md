@@ -1,8 +1,8 @@
-# Architecture: DevForge (Developer Utility Suite)
+# Architecture: Toolstash (Developer Utility Suite)
 
 ## Genel Mimari Prensipler
 
-DevForge, **SEO öncelikli ve tamamen istemci taraflı çalışan bir Statik Site (SSG - Static Site Generation)** olarak kurgulanmıştır. Bu mimari karar şu avantajları sağlar:
+Toolstash, **SEO öncelikli ve tamamen istemci taraflı çalışan bir Statik Site (SSG - Static Site Generation)** olarak kurgulanmıştır. Bu mimari karar şu avantajları sağlar:
 *   **Sıfır Sunucu Maliyeti:** Site tamamen statik HTML/JS çıktısı verdiği için Vercel veya Cloudflare Pages gibi platformlarda sıfır maliyetle küresel CDN'de dağıtılır.
 *   **Maksimum Güvenlik (Privacy-First):** Geliştiricilerin girdikleri hassas veriler hiçbir sunucuya gitmez, tarayıcıda işlenir.
 *   **Arama Motoru Uyumluluğu (SEO):** Her araç (örn: `/json-formatter`) statik bir HTML sayfası olarak ön-derlenir (SSG). Böylece Google botları sayfayı JS çalıştırmadan anında tarayabilir ve dizine ekleyebilir.

@@ -1,6 +1,6 @@
-# UI Tokens: DevForge (Developer Utility Suite)
+# UI Tokens: Toolstash (Developer Utility Suite)
 
-Bu doküman, DevForge arayüzünde tutarlılığı ve estetiği sağlamak için kullanılan renk paletlerini, tipografi kurallarını, köşe yumuşatmalarını ve animasyon sürelerini tanımlar.
+Bu doküman, Toolstash arayüzünde tutarlılığı ve estetiği sağlamak için kullanılan renk paletlerini, tipografi kurallarını, köşe yumuşatmalarını ve animasyon sürelerini tanımlar.
 
 ---
 
