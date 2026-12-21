@@ -28,7 +28,7 @@ test("serves robots.txt pointing at the sitemap", async ({ request }) => {
 
 test("sidebar links to the project's GitHub repo", async ({ page }) => {
   await page.goto("/");
-  const link = page.getByRole("link", { name: /GitHub'da Yıldızla/ });
+  const link = page.getByRole("link", { name: /GitHub'da yıldızla/i });
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute(
     "href",

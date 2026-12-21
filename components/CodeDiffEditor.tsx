@@ -107,6 +107,8 @@ export function CodeDiffEditor({
       language={language}
       theme={resolvedTheme === "light" ? "light" : "vs-dark"}
       onMount={handleMount}
+      keepCurrentOriginalModel={true}
+      keepCurrentModifiedModel={true}
       loading={
         <div className="size-full animate-pulse bg-muted" aria-hidden="true" />
       }

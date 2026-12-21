@@ -23,7 +23,7 @@ const CodeEditor = dynamic(
 );
 
 export function HashGenerator() {
-  const [input, setInput] = useState("FnStack");
+  const [input, setInput] = useState("Toolstash");
   const [algorithm, setAlgorithm] = useState<HashAlgorithm>("SHA-256");
   const { copied, copy } = useCopyToClipboard();
   const { addEntry } = useHistory();

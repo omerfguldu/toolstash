@@ -86,7 +86,7 @@ export function QrGenerator() {
           <div className="flex w-full gap-2">
             <a
               href={pngUrl || undefined}
-              download="fnstack-qr.png"
+              download="toolstash-qr.png"
               aria-disabled={!pngUrl}
               onClick={() => pngUrl && addEntry("QR Kod", text)}
               className={cn(
@@ -99,7 +99,7 @@ export function QrGenerator() {
             </a>
             <a
               href={svgDataUrl || undefined}
-              download="fnstack-qr.svg"
+              download="toolstash-qr.svg"
               aria-disabled={!svg}
               onClick={() => svg && addEntry("QR Kod", text)}
               className={cn(

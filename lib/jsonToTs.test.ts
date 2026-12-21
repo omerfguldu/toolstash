@@ -5,7 +5,7 @@ describe("jsonToTypeScript", () => {
   it("converts simple flat object to interface", () => {
     const json = {
       id: 1,
-      name: "FnStack",
+      name: "Toolstash",
       active: true,
     };
 
@@ -34,7 +34,7 @@ describe("jsonToTypeScript", () => {
 
   it("extracts nested objects as PascalCase sub-interfaces", () => {
     const json = {
-      project: "DevForge",
+      project: "Toolstash",
       settings: {
         theme: "dark",
         notifications: true,

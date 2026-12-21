@@ -35,7 +35,7 @@ test("Base64 tool encodes by default and decodes back after switching mode", asy
     has: page.locator('[aria-label="Base64 çıktısı"]'),
   });
   await expect(output.locator(".view-lines")).toContainText(
-    "Rm5TdGFjaw", // base64 for "FnStack..." sample prefix
+    "VG9vbHN0YXNo", // base64 for "Toolstash..." sample prefix
   );
 
   // Base64Tool renders before UrlEncoderTool, so its "Çöz" button is first.
@@ -61,7 +61,7 @@ test("hash generator produces the SHA-256 digest of the default input", async ({
 
   await expect(
     page.getByText(
-      "bc2b71dbec29f9e8641880b43c26f6106ac4971896f62c24d3390867fc8e44ce",
+      "89d965ba23e318cb2fa461bd9cd85d5d13e5cc56fe1787bcb362a0e844cc4586",
     ),
   ).toBeVisible();
 });
