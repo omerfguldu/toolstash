@@ -24,8 +24,8 @@ describe("jsonDiff", () => {
 
   describe("computeSemanticComparison", () => {
     it("recognizes semantically identical JSON even when key order differs", () => {
-      const json1 = '{"name": "DevForge", "version": 1}';
-      const json2 = '{"version": 1, "name": "DevForge"}';
+      const json1 = '{"name": "Toolstash", "version": 1}';
+      const json2 = '{"version": 1, "name": "Toolstash"}';
 
       const result = computeSemanticComparison(json1, json2);
       expect(result.isOriginalValid).toBe(true);

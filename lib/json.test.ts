@@ -107,7 +107,7 @@ describe("sortJsonKeys", () => {
 describe("stripEmptyValues", () => {
   it("removes null, undefined, and empty string by default", () => {
     const input = {
-      name: "FnStack",
+      name: "Toolstash",
       emptyStr: "",
       nullVal: null,
       undefVal: undefined,
@@ -118,7 +118,7 @@ describe("stripEmptyValues", () => {
     };
     const cleaned = stripEmptyValues(input);
     expect(cleaned).toEqual({
-      name: "FnStack",
+      name: "Toolstash",
       nested: {
         keep: 42,
       },
@@ -140,16 +140,16 @@ describe("repairJson", () => {
   });
 
   it("repairs single quotes to double quotes", () => {
-    const result = repairJson("{'name': 'FnStack'}");
+    const result = repairJson("{'name': 'Toolstash'}");
     expect(result.isValid).toBe(true);
-    expect(result.repaired).toBe('{"name": "FnStack"}');
+    expect(result.repaired).toBe('{"name": "Toolstash"}');
     expect(result.changes.some((c) => c.id === "single-quotes")).toBe(true);
   });
 
   it("repairs unquoted keys", () => {
-    const result = repairJson('{name: "FnStack", version: 1}');
+    const result = repairJson('{name: "Toolstash", version: 1}');
     expect(result.isValid).toBe(true);
-    expect(result.repaired).toBe('{"name": "FnStack", "version": 1}');
+    expect(result.repaired).toBe('{"name": "Toolstash", "version": 1}');
     expect(result.changes.some((c) => c.id === "unquoted-keys")).toBe(true);
   });
 
@@ -178,7 +178,7 @@ describe("repairJson", () => {
     const input = `// Geliştirici araç seti yapılandırması
 {
   id: 101,
-  projectName: 'DevForge Suite',
+  projectName: 'Toolstash Suite',
   version: '2.4.0',
   /* Geliştirici ve sistem ayarları */
   settings: {
@@ -194,7 +194,7 @@ describe("repairJson", () => {
     expect(result.isValid).toBe(true);
     expect(JSON.parse(result.repaired)).toEqual({
       id: 101,
-      projectName: "DevForge Suite",
+      projectName: "Toolstash Suite",
       version: "2.4.0",
       settings: {
         debug_mode: true,
@@ -226,7 +226,7 @@ describe("repairJson", () => {
 
     it("computes structural metrics, counts and savings correctly", () => {
       const sample = {
-        name: "FnStack",
+        name: "Toolstash",
         tools: ["json", "yaml", "xml", "csv"],
         active: true,
         count: 42,

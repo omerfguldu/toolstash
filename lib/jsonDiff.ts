@@ -2,7 +2,7 @@ import { formatJson, sortJsonKeys, validateJson } from "./json";
 import type { IndentOption, ValidationResult } from "./validation";
 
 export const SAMPLE_ORIGINAL_JSON = `{
-  "projectName": "DevForge Suite",
+  "projectName": "Toolstash Suite",
   "version": "1.0.0",
   "active": true,
   "features": [
@@ -20,7 +20,7 @@ export const SAMPLE_ORIGINAL_JSON = `{
 }`;
 
 export const SAMPLE_MODIFIED_JSON = `{
-  "projectName": "DevForge Suite",
+  "projectName": "Toolstash Suite",
   "version": "1.1.0",
   "active": true,
   "features": [
