@@ -21,8 +21,8 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "FnStack — Developer Utility Suite",
-    template: "%s · FnStack",
+    default: "Toolstash — Developer Utility Suite",
+    template: "%s · Toolstash",
   },
   description:
     "JSON formatlama, kod dönüştürme, metin şifreleme ve veri üretimi gibi geliştirici araçlarını tek bir hızlı ve güvenli arayüzde toplayan, tamamen istemci taraflı çalışan araç seti.",
@@ -31,17 +31,17 @@ export const metadata: Metadata = {
     google: "Ch7amv6GZ3vGgshGxSsQiQCpMx5iqJ0VxXOa30TSTHk",
   },
   openGraph: {
-    title: "FnStack — Developer Utility Suite",
+    title: "Toolstash — Developer Utility Suite",
     description:
       "JSON formatlama, kod dönüştürme, metin şifreleme ve veri üretimi gibi geliştirici araçlarını tek bir hızlı ve güvenli arayüzde toplayan, tamamen istemci taraflı çalışan araç seti.",
     url: SITE_URL,
-    siteName: "FnStack",
+    siteName: "Toolstash",
     locale: "tr_TR",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "FnStack — Developer Utility Suite",
+    title: "Toolstash — Developer Utility Suite",
     description:
       "JSON formatlama, kod dönüştürme, metin şifreleme ve veri üretimi gibi geliştirici araçlarını tek bir hızlı ve güvenli arayüzde toplayan, tamamen istemci taraflı çalışan araç seti.",
   },

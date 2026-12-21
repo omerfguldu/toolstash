@@ -129,6 +129,240 @@
   }
 }
 
+/* JSON Suite design tokens — light values mirror the design spec exactly. */
+:root {
+  --fs-page-bg: #f6f7f9;
+  --fs-wordmark-tool: #6b6fa8;
+  --fs-chrome-border: #ecedf0;
+  --fs-chrome-hover: #f8f9fa;
+  --fs-chrome-border-hover: #e0e2e7;
+  --fs-header-bg: rgba(246, 247, 249, 0.86);
+  --fs-star: #f5b83d;
+  --fs-sun: #d97706;
+  --fs-card: #ffffff;
+  --fs-border: #e4e6eb;
+  --fs-border-hover: #d0d3da;
+  --fs-divider: #f0f1f4;
+  --fs-divider-soft: #f4f5f7;
+  --fs-subtle: #fafafb;
+  --fs-seg: #eef0f3;
+  --fs-chip: #f1f2f5;
+  --fs-hover: #f5f6f8;
+  --fs-row-hover: #fafafc;
+  --fs-tree-hover: #f6f7fb;
+  --fs-text: #111318;
+  --fs-text-2: #3d4350;
+  --fs-text-3: #5b6270;
+  --fs-muted: #6b7280;
+  --fs-muted-2: #8a90a0;
+  --fs-faint: #a3a8b3;
+  --fs-faint-2: #b8bcc6;
+  --fs-faint-3: #c3c7d0;
+  --fs-off: #d0d3da;
+  --fs-primary: #4f46e5;
+  --fs-primary-hover: #4338ca;
+  --fs-on-primary: #ffffff;
+  --fs-accent-bg: #eef0fe;
+  --fs-accent-bg-2: #f4f5fe;
+  --fs-accent-bg-3: #e8eafb;
+  --fs-accent-border: #c7cbf7;
+  --fs-accent-border-2: #dde0f5;
+  --fs-accent-border-3: #e4e6fb;
+  --fs-accent-text: #4338ca;
+  --fs-accent-text-2: #3730a3;
+  --fs-param-bg: #fafafe;
+  --fs-ok-bg: #e8f6ef;
+  --fs-ok-bg-2: #e1f4ea;
+  --fs-ok-text: #0b7a53;
+  --fs-ok-dot: #12a36b;
+  --fs-ok-notice-bg: #ecf8f2;
+  --fs-ok-notice-text: #0b6146;
+  --fs-ok-notice-border: #cbebdb;
+  --fs-err-bg: #fdecec;
+  --fs-err-card: #fff7f7;
+  --fs-err-text: #b42323;
+  --fs-err-strong: #8f1d1d;
+  --fs-err-dot: #d93c3c;
+  --fs-err-border: #f6cfcf;
+  --fs-err-border-2: #f0c4c4;
+  --fs-err-border-3: #f1c4c4;
+  --fs-err-line: rgba(217, 60, 60, 0.08);
+  --fs-warn-card: #fffbf2;
+  --fs-warn-border: #f1ddb5;
+  --fs-warn-title: #7a4b0b;
+  --fs-warn-text: #5c4210;
+  --fs-warn-chip: #f7e7c4;
+  --fs-warn-btn-bg: #fff6e0;
+  --fs-warn-btn-border: #f1d18f;
+  --fs-warn-btn-text: #8a5a00;
+  --fs-warn-badge: #b7791f;
+  --fs-strong-btn: #111318;
+  --fs-strong-btn-hover: #2a2e37;
+  --fs-on-strong: #ffffff;
+  --fs-fold-chip: #eef0f4;
+  --fs-changed-bg: rgba(16, 185, 129, 0.07);
+  --fs-changed-gutter: #e3f6ec;
+  --fs-changed-bar: #10b981;
+  --fs-drop-border: #818cf8;
+  --fs-drop-bg: rgba(238, 240, 254, 0.92);
+  --fs-schema-bg: #fcfcfd;
+  --fs-overlay: rgba(17, 19, 24, 0.4);
+  --fs-shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --fs-shadow-pop: 0 16px 40px rgba(16, 24, 40, 0.14);
+  --fs-shadow-toast: 0 20px 50px rgba(16, 24, 40, 0.18);
+  --fs-shadow-pill: 0 12px 30px rgba(16, 24, 40, 0.18);
+  --fs-shadow-modal: 0 30px 80px rgba(16, 24, 40, 0.3);
+  --fs-shadow-seg: 0 1px 2px rgba(16, 24, 40, 0.1), 0 0 0 1px rgba(16, 24, 40, 0.04);
+  --fs-shadow-lay: 0 1px 2px rgba(16, 24, 40, 0.08);
+  --fs-scroll-thumb: #d9dce2;
+  --fs-selection: rgba(79, 70, 229, 0.18);
+  --fs-ring: rgba(79, 70, 229, 0.15);
+  --fs-syn-key: #7c3aed;
+  --fs-syn-str: #0e7c5a;
+  --fs-syn-num: #c2410c;
+  --fs-syn-bool: #2563eb;
+  --fs-syn-nul: #8a90a0;
+  --fs-syn-pun: #9aa0ac;
+  --fs-syn-txt: #111318;
+  --fs-syn-bad: #b42323;
+  --fs-syn-kw: #be185d;
+}
+
+.dark {
+  --fs-page-bg: transparent;
+  --fs-wordmark-tool: #8a90b8;
+  --fs-chrome-border: #1f2430;
+  --fs-chrome-hover: #181c25;
+  --fs-chrome-border-hover: #2c3242;
+  --fs-header-bg: rgba(11, 13, 18, 0.8);
+  --fs-star: #f5b83d;
+  --fs-sun: #f59e0b;
+  --fs-card: #151821;
+  --fs-border: #262b38;
+  --fs-border-hover: #343a4a;
+  --fs-divider: #1f2430;
+  --fs-divider-soft: #1b1f29;
+  --fs-subtle: #12151c;
+  --fs-seg: #1b1f29;
+  --fs-chip: #1f2430;
+  --fs-hover: #1c2029;
+  --fs-row-hover: #181c25;
+  --fs-tree-hover: #1a1e28;
+  --fs-text: #e7eaf0;
+  --fs-text-2: #c3c8d4;
+  --fs-text-3: #a4abbb;
+  --fs-muted: #8b93a7;
+  --fs-muted-2: #7a8296;
+  --fs-faint: #626a7e;
+  --fs-faint-2: #4f5668;
+  --fs-faint-3: #454c5d;
+  --fs-off: #3a4152;
+  --fs-primary: #22d3aa;
+  --fs-primary-hover: #1bbd98;
+  --fs-on-primary: #0b0d12;
+  --fs-accent-bg: rgba(34, 211, 170, 0.12);
+  --fs-accent-bg-2: rgba(34, 211, 170, 0.08);
+  --fs-accent-bg-3: rgba(34, 211, 170, 0.18);
+  --fs-accent-border: rgba(34, 211, 170, 0.4);
+  --fs-accent-border-2: rgba(34, 211, 170, 0.25);
+  --fs-accent-border-3: rgba(34, 211, 170, 0.2);
+  --fs-accent-text: #22d3aa;
+  --fs-accent-text-2: #5fe3c3;
+  --fs-param-bg: #12151c;
+  --fs-ok-bg: rgba(18, 163, 107, 0.16);
+  --fs-ok-bg-2: rgba(18, 163, 107, 0.16);
+  --fs-ok-text: #4ade9a;
+  --fs-ok-dot: #22c585;
+  --fs-ok-notice-bg: rgba(18, 163, 107, 0.12);
+  --fs-ok-notice-text: #6ee7b7;
+  --fs-ok-notice-border: rgba(18, 163, 107, 0.3);
+  --fs-err-bg: rgba(217, 60, 60, 0.16);
+  --fs-err-card: rgba(217, 60, 60, 0.08);
+  --fs-err-text: #f87171;
+  --fs-err-strong: #fca5a5;
+  --fs-err-dot: #ef4444;
+  --fs-err-border: rgba(217, 60, 60, 0.35);
+  --fs-err-border-2: rgba(217, 60, 60, 0.4);
+  --fs-err-border-3: rgba(217, 60, 60, 0.4);
+  --fs-err-line: rgba(217, 60, 60, 0.14);
+  --fs-warn-card: rgba(183, 121, 31, 0.1);
+  --fs-warn-border: rgba(183, 121, 31, 0.35);
+  --fs-warn-title: #fbbf24;
+  --fs-warn-text: #fcd9a0;
+  --fs-warn-chip: rgba(183, 121, 31, 0.3);
+  --fs-warn-btn-bg: rgba(183, 121, 31, 0.16);
+  --fs-warn-btn-border: rgba(183, 121, 31, 0.45);
+  --fs-warn-btn-text: #fbbf24;
+  --fs-warn-badge: #b7791f;
+  --fs-strong-btn: #e7eaf0;
+  --fs-strong-btn-hover: #ffffff;
+  --fs-on-strong: #0b0d12;
+  --fs-fold-chip: #232837;
+  --fs-changed-bg: rgba(16, 185, 129, 0.1);
+  --fs-changed-gutter: rgba(16, 185, 129, 0.18);
+  --fs-changed-bar: #10b981;
+  --fs-drop-border: #22d3aa;
+  --fs-drop-bg: rgba(21, 24, 33, 0.92);
+  --fs-schema-bg: #12151c;
+  --fs-overlay: rgba(0, 0, 0, 0.55);
+  --fs-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --fs-shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --fs-shadow-toast: 0 20px 50px rgba(0, 0, 0, 0.5);
+  --fs-shadow-pill: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --fs-shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.6);
+  --fs-shadow-seg: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --fs-shadow-lay: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --fs-scroll-thumb: #2c3242;
+  --fs-selection: rgba(34, 211, 170, 0.25);
+  --fs-ring: rgba(34, 211, 170, 0.2);
+  --fs-syn-key: #c4b5fd;
+  --fs-syn-str: #6ee7b7;
+  --fs-syn-num: #fdba74;
+  --fs-syn-bool: #93c5fd;
+  --fs-syn-nul: #7a8296;
+  --fs-syn-pun: #6b7280;
+  --fs-syn-txt: #e7eaf0;
+  --fs-syn-bad: #fca5a5;
+  --fs-syn-kw: #f9a8d4;
+}
+
+/* The design relies on the browser default line-height, not Tailwind preflight's 1.5. */
+.fs-suite,
+.fs-chrome {
+  line-height: normal;
+}
+
+.fs-suite ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.fs-suite ::-webkit-scrollbar-thumb {
+  background: var(--fs-scroll-thumb);
+  border-radius: 10px;
+  border: 3px solid var(--fs-card);
+}
+.fs-suite ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.fs-suite textarea::selection {
+  background: var(--fs-selection);
+}
+
+@keyframes fsFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fs-fade {
+  animation: fsFade 0.2s ease;
+}
+
 @keyframes fadeInPage {
   from {
     opacity: 0;

@@ -7,6 +7,7 @@ import { useLocalStorage } from "./useLocalStorage";
 interface HistoryContextValue {
   history: HistoryEntry[];
   addEntry: (tool: string, snippet: string) => void;
+  clearHistory: () => void;
 }
 
 const HistoryContext = createContext<HistoryContextValue | null>(null);
@@ -26,7 +27,12 @@ export function HistoryProvider({ children }: { children: React.ReactNode }) {
     [setHistory],
   );
 
-  const value = useMemo(() => ({ history, addEntry }), [history, addEntry]);
+  const clearHistory = useCallback(() => setHistory([]), [setHistory]);
+
+  const value = useMemo(
+    () => ({ history, addEntry, clearHistory }),
+    [history, addEntry, clearHistory],
+  );
 
   return (
     <HistoryContext.Provider value={value}>{children}</HistoryContext.Provider>

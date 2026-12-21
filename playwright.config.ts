@@ -9,6 +9,8 @@ export default defineConfig({
   reporter: "html",
   use: {
     baseURL: "http://localhost:3000",
+    // The specs assert Turkish UI copy; the app picks its language from the browser locale.
+    locale: "tr-TR",
     trace: "on-first-retry",
     permissions: ["clipboard-read", "clipboard-write"],
   },

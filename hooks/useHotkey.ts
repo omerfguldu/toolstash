@@ -6,9 +6,11 @@ function matchesCombo(event: KeyboardEvent, combo: string): boolean {
   const parts = combo.toLowerCase().split("+");
   const key = parts[parts.length - 1];
   const needsMod = parts.includes("mod");
+  const needsShift = parts.includes("shift");
 
   const mod = event.metaKey || event.ctrlKey;
   if (needsMod !== mod) return false;
+  if (needsShift !== event.shiftKey) return false;
 
   return event.key.toLowerCase() === key;
 }

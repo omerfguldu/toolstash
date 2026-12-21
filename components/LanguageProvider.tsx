@@ -16,10 +16,9 @@ export const i18n = setupI18n();
 
 const trMessages = {
   // Sidebar
-  "sidebar.favorites": "SIK KULLANILANLAR",
   "sidebar.open_source": "Açık Kaynak",
   "sidebar.github_star": "GitHub'da Yıldızla",
-  "sidebar.support_title": "FnStack'i Beğendiniz mi?",
+  "sidebar.support_title": "Toolstash'i Beğendiniz mi?",
   "sidebar.support_desc":
     "Bize GitHub'da yıldız vererek projenin büyümesine katkıda bulunabilirsiniz.",
   "sidebar.theme_light": "Aydınlık",
@@ -34,13 +33,28 @@ const trMessages = {
   "sidebar.switch_en": "İngilizce diline geç",
 
   // Header
-  "header.search_placeholder": "Araç ara...",
+  "header.search_placeholder": "Araç veya komut ara…",
   "header.history": "Geçmiş",
-  "header.last_actions": "SON 10 İŞLEM",
+  "header.last_actions": "SON İŞLEMLER",
   "header.no_actions": "Henüz işlem yok.",
+  "header.clear": "Temizle",
+  "sidebar.github_star_short": "GitHub'da yıldızla",
+  "sidebar.github_sub": "Açık kaynak · MIT",
+  "crumb.json_data": "JSON & Veri",
+  "crumb.text_security": "Metin & Güvenlik",
+  "crumb.generators": "Üreticiler",
 
   // Home Page
-  "home.title": "FnStack",
+  "home.title": "Toolstash",
+  "home.sort_label": "Sırala",
+  "home.sort_default": "Varsayılan",
+  "home.sort_az": "A → Z",
+  "home.sort_za": "Z → A",
+  "home.sort_usage": "En çok kullanılan",
+  "home.fav_add": "Favorilere ekle",
+  "home.fav_remove": "Favorilerden çıkar",
+  "home.favorites": "Favoriler",
+  "home.all_tools": "Tüm araçlar",
   "home.subtitle":
     "Geliştirici araçlarını tek, hızlı ve tamamen istemci taraflı bir arayüzde toplayan yardımcı araç seti.",
 
@@ -52,6 +66,8 @@ const trMessages = {
   // Tool Labels & Descriptions
   "tool.json-formatter.label": "JSON Suite",
   "tool.json-formatter.desc": "Formatlayıcı, minifier ve doğrulayıcı",
+  "tool.json-diff.label": "JSON Karşılaştırıcı",
+  "tool.json-diff.desc": "İki JSON arasındaki semantik ve yapısal farklar",
   "tool.converters.label": "Dönüştürücü",
   "tool.converters.desc": "JSON, YAML, XML ve CSV dönüşümleri",
   "tool.string-crypto.label": "String & Şifreleme",
@@ -64,10 +80,9 @@ const trMessages = {
 
 const enMessages = {
   // Sidebar
-  "sidebar.favorites": "FAVORITES",
   "sidebar.open_source": "Open Source",
   "sidebar.github_star": "Star on GitHub",
-  "sidebar.support_title": "Do you like FnStack?",
+  "sidebar.support_title": "Do you like Toolstash?",
   "sidebar.support_desc":
     "You can support our growth by starring the project on GitHub.",
   "sidebar.theme_light": "Light",
@@ -82,13 +97,28 @@ const enMessages = {
   "sidebar.switch_en": "Switch to English",
 
   // Header
-  "header.search_placeholder": "Search tools...",
+  "header.search_placeholder": "Search tools or commands…",
   "header.history": "History",
-  "header.last_actions": "LAST 10 ACTIONS",
+  "header.last_actions": "RECENT ACTIONS",
   "header.no_actions": "No actions yet.",
+  "header.clear": "Clear",
+  "sidebar.github_star_short": "Star on GitHub",
+  "sidebar.github_sub": "Open source · MIT",
+  "crumb.json_data": "JSON & Data",
+  "crumb.text_security": "Text & Security",
+  "crumb.generators": "Generators",
 
   // Home Page
-  "home.title": "FnStack",
+  "home.title": "Toolstash",
+  "home.sort_label": "Sort",
+  "home.sort_default": "Default",
+  "home.sort_az": "A → Z",
+  "home.sort_za": "Z → A",
+  "home.sort_usage": "Most used",
+  "home.fav_add": "Add to favorites",
+  "home.fav_remove": "Remove from favorites",
+  "home.favorites": "Favorites",
+  "home.all_tools": "All tools",
   "home.subtitle":
     "A developer utility suite combining tools in a single, fast, client-side interface.",
 
@@ -100,6 +130,8 @@ const enMessages = {
   // Tool Labels & Descriptions
   "tool.json-formatter.label": "JSON Suite",
   "tool.json-formatter.desc": "Formatter, minifier, and validator",
+  "tool.json-diff.label": "JSON Diff Checker",
+  "tool.json-diff.desc": "Semantic and structural differences between two JSONs",
   "tool.converters.label": "Converter",
   "tool.converters.desc": "JSON, YAML, XML, and CSV conversions",
   "tool.string-crypto.label": "String & Encryption",
