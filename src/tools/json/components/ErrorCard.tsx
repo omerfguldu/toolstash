@@ -28,7 +28,7 @@ export function ErrorCard({ error, canRepair, onRepair, t }: Props) {
       {!canRepair && <p className="text-ink-secondary">{t.noRepair}</p>}
       {error.detail && (
         <details className="group mt-1 text-ink-secondary">
-          <summary className="flex w-fit list-none items-center gap-1 rounded-sm type-caption">
+          <summary className="flex w-fit list-none items-center gap-1 rounded-sm type-caption max-md:min-h-10">
             {t.details}
             <ChevronRightIcon className="size-3 group-open:rotate-90" />
           </summary>

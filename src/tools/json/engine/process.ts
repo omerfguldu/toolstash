@@ -56,7 +56,7 @@ export type Result =
   | { status: "ok"; stats: Stats; matches: number | null; output: Output };
 
 const byteSize = (s: string) => new TextEncoder().encode(s).length;
-const unitOf = (indent: Indent) => (indent === "tab" ? "\t" : " ".repeat(Number(indent)));
+export const unitOf = (indent: Indent) => (indent === "tab" ? "\t" : " ".repeat(Number(indent)));
 
 function describe(text: string, failure: ParseFailure): Result {
   const explanation = explain(text, failure);

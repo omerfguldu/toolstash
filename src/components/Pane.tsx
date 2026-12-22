@@ -17,7 +17,7 @@ export function Pane({ title, actions, className, children, ...props }: Props) {
       )}
       {...props}
     >
-      <header className="flex h-9 shrink-0 items-center gap-3 border-b px-3 type-small text-ink-muted">
+      <header className="flex h-9 shrink-0 items-center gap-3 border-b px-3 type-small text-ink-muted max-md:h-11">
         <h2>{title}</h2>
         {actions}
       </header>

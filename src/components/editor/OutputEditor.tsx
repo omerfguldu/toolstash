@@ -5,6 +5,9 @@ import { Compartment, EditorState, type Extension } from "@codemirror/state";
 import { drawSelection, EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { useEffect, useRef, useState } from "react";
 
+import { usePreferences } from "@/app/preferences";
+
+import { find, phrases } from "./find";
 import { editorTheme } from "./theme";
 
 interface Props {
@@ -29,6 +32,7 @@ function caret(open: boolean) {
 }
 
 export function OutputEditor({ value, language, wrap, label }: Props) {
+  const { lang } = usePreferences();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const settings = useRef(new Compartment());
@@ -51,6 +55,7 @@ export function OutputEditor({ value, language, wrap, label }: Props) {
           lineNumbers(),
           foldGutter({ markerDOM: caret }),
           drawSelection(),
+          find,
           keymap.of([...defaultKeymap, ...foldKeymap]),
           editorTheme,
           settings.current.of([]),
@@ -70,9 +75,10 @@ export function OutputEditor({ value, language, wrap, label }: Props) {
         language === "ts" ? (typescript ?? []) : language === "json" ? json() : [],
         wrap ? EditorView.lineWrapping : [],
         EditorView.contentAttributes.of({ "aria-label": label }),
+        phrases(lang),
       ]),
     });
-  }, [language, wrap, label, typescript]);
+  }, [language, wrap, label, typescript, lang]);
 
   useEffect(() => {
     const editor = view.current;

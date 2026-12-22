@@ -420,6 +420,15 @@ Every tool uses one of three templates inside the tool area. A new template is a
 
 Shared rules: at most one filled primary button per view (in B and C it is the main action, "Convert / Dönüştür" or "Get / Getir"); errors state what happened and what to do next; long work shows real progress and can be cancelled; files and pasted content stay in the browser unless the tool says, on screen, that it sends them to a server.
 
+**Image converter** (the first File convert screen, `/image`; later converters follow it).
+
+- **Toolbar:** segmented target format (PNG, JPEG, WebP), labelled selects for quality (95, 80, 70, 60; hidden when every target is PNG) and max width (original, 2560, 1920, 1280, 640). On the right, ghost "Clear" and the one filled button "Convert". Below 768px the labelled selects wrap to their own line and controls are 40px.
+- **Drop zone** (empty): fills the work area, `surface` with a hairline and `lg` radius: a `display` line, a `small` line with the accepted formats and "files never leave your browser", and a "Choose files" link (`accent-text`, underlined). While files are dragged over the page the border is `accent-text`, the fill `accent-soft`, the text `ink-secondary` and the line reads "Release to add". The list takes the same treatment.
+- **File list:** column headers, rows at least 64px: 48px thumbnail (`sm` radius on `surface-sunken`), name and pixel size, old size, new size, change (`warning` when the file grew), per-file format select, status, actions. When the list is narrower than 920px the rows become cards.
+- **Status:** "Queued" and "Cancelled" as quiet text, "Converting" with a 4px progress bar (`ink-secondary` on `surface-sunken`, `xs` radius), "Done" as the valid badge, "Not read" or "Not converted" on `error-soft`. A failed row explains itself below in an inline error card with "Choose again".
+- **Action bar** (48px, at the foot of the list): file count, converted and failed counts, total saving, overall progress while working; "Add files", then "Cancel all" while working or "Download all" otherwise. Downloads are one file at a time, not a zip.
+- **Behaviour:** a changed setting puts finished rows back in the queue, so a shown size always matches the settings. JPEG fills transparency with white. A GIF keeps its first frame only, and the row says so.
+
 ## Elevation & Materials
 
 Hairlines first. Shadow is reserved for things that float.
@@ -494,11 +503,17 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 **Base64 / URL tool** (template A, category Encoders). Toolbar: segmented Base64 | URL, segmented Encode | Decode, then Swap (ghost: the output becomes the input and the direction flips), Copy, Clear. Both panes wrap. Decoding accepts the standard and URL-safe alphabets, missing padding and line breaks. Two options live in the palette only: "URL-safe Base64" and "Keep URL structure"; while one is on, its name shows in the output pane header. Text is UTF-8; a result that is not text is an error, not garbled output. An invalid input shows the error card without an action and underlines the position when it is known.
 
+**Find in editors.** `⌘F` / `Ctrl+F` opens a find bar at the top of the focused pane: field, next, previous, all, match case, regexp, whole word, and replace in editable panes. 28px controls with hairlines; matches are marked on `warning-soft`, the current one on `accent-soft` with an `accent-text` ring.
+
+**Editing JSON.** The left side is the document, the right side shows it. The JSON input completes brackets and quotes. A quiet "Format input" button in the input pane header (`Shift+Alt+F`) rewrites the input with the current indent and key order. In the tree view, a click on a value edits it in place and a click on a key renames it (24px mono field; `Enter` or leaving commits, `Esc` cancels). What reads as JSON keeps that type, anything else becomes a string. A "more" button on each row (on hover and keyboard focus, always on touch) opens: Edit value, Rename key, Add inside, Duplicate, Mask value, Mask every “key”, Copy value, Copy path, Delete, Delete every “key”. Deleting and masking confirm with a toast and Undo; `⌘Z` / `Ctrl+Z` undoes any change. An edit rewrites the input formatted. The tree is read-only while a query is active (the pane header says so) or while the input is broken.
+
+**Masking** replaces strings with `"***"` and numbers with `0`; booleans, `null` and keys stay. "Mask sensitive values" (palette) picks values by name (password, token, secret, key, email, phone, card) and by shape (JWT, email address). It is a guess, so the toast says how many were changed.
+
 **Icons:** one line-icon set (Lucide), 16px in controls and 14px in dense rows, 1.5px stroke, `currentColor`.
 
 ## Language
 
-English and Turkish ship together. The default follows the browser language (Turkish if it starts with `tr`, otherwise English) and the choice is persisted. The switcher is a small ghost control in the header showing the current code ("EN" / "TR", `caption` type, the one place a short uppercase code is allowed because it is an abbreviation, not a label) and is also a palette group (Dil / Language). Switching is instant and keeps the editor content and cursor.
+English and Turkish ship together. The default follows the browser language (Turkish if it starts with `tr`, otherwise English) and the choice is persisted. The switcher is a two-segment control in the header ("EN" / "TR", `caption` type, the one place a short uppercase code is allowed because it is an abbreviation, not a label) and is also a palette group (Dil / Language). Switching is instant and keeps the editor content and cursor.
 
 Rules: all strings come from one dictionary keyed by role; numbers and sizes are locale-formatted (`1.2 KB` vs `1,2 KB`); error text from the parser is shown in the active language with the original engine message available in a quiet "details" disclosure; controls size to their content within min-widths so Turkish labels never truncate; design prompts must show the requested language and may be asked to show both.
 
@@ -521,6 +536,8 @@ Rules: all strings come from one dictionary keyed by role; numbers and sizes are
 | Status items | Size 1.2 KB, Minified 0.8 KB, 124 keys, Depth 5 | Boyut 1,2 KB, Sıkışık 0,8 KB, 124 anahtar, Derinlik 5 |
 | Theme | Light, Dark, System | Açık, Koyu, Sistem |
 | Query bar | Query, 1 match, {n} matches, No matches, This path is not valid, Close query | Sorgu, 1 eşleşme, {n} eşleşme, Eşleşme yok, Bu yol geçerli değil, Sorguyu kapat |
+| Editing | Format input, Find and replace, Mask sensitive values, Edit value, Rename key, Add inside, Duplicate, Mask value, Copy value, Copy path, Delete | Girdiyi biçimlendir, Bul ve değiştir, Hassas değerleri maskele, Değeri düzenle, Anahtarı yeniden adlandır, İçine ekle, Çoğalt, Değeri maskele, Değeri kopyala, Yolu kopyala, Sil |
+| Image converter | Target format, Quality, Max width, Original, Convert, Drop images here, Release to add, Choose files, Queued, Converting, Done, Not read, Download all, Add files, Cancel all | Hedef biçim, Kalite, En büyük genişlik, Orijinal, Dönüştür, Görselleri buraya bırak, Eklemek için bırak, Dosya seç, Kuyrukta, Dönüştürülüyor, Bitti, Okunamadı, Tümünü indir, Dosya ekle, Tümünü iptal et |
 | Pinning | Pin this tool, Unpin this tool | Bu aracı sabitle, Sabitlemeyi kaldır |
 | JWT | Token, Decoded, Paste a token here, Times, Issued, Valid from, Expires, Expired, Not yet valid, Active, No expiry, Signature not verified | Token, Çözülmüş, Token'ı buraya yapıştır, Zamanlar, Oluşturulma, Geçerlilik başlangıcı, Bitiş, Süresi dolmuş, Henüz geçerli değil, Geçerli, Bitiş tarihi yok, İmza doğrulanmadı |
 | Base64 / URL | Encode, Decode, Swap, Paste text here, URL-safe Base64, Keep URL structure | Kodla, Çöz, Yer değiştir, Metni buraya yapıştır, URL uyumlu Base64, URL yapısını koru |
@@ -563,9 +580,16 @@ Desktop-first tool; mobile is supported, not optimised.
 | Wide | >= 1280 | Default layout |
 | Desktop | 1024-1279 | Sidebar stays, can be collapsed; toolbar unchanged |
 | Tablet | 768-1023 | Panes stack: input on top, output below, 50/50 height |
-| Mobile | < 768 | Sidebar hidden, opened as an overlay from the header toggle; toolbar wraps; panes stacked; palette full-width with 16px margin, no keyboard hints |
+| Mobile | < 768 | Sidebar hidden, opened as an overlay from the header toggle; toolbar wraps; panes stacked; palette full-width with 16px margin, no keyboard hints; below 480px a long tool name in the header wraps to two lines (13px) and is never cut off |
 
 Touch: below 768px interactive targets are at least 40px.
+
+- Buttons, selects, menu items and sidebar rows are 40px tall (icon buttons 40×40). Segmented controls are a 40px track with 36px segments that take the whole 40px.
+- Pane headers and the query bar are 44px, tree rows 40px. The find panel's fields and buttons are 40px; the panel stops at 168px and scrolls, so the text being searched stays in view.
+- Where the drawing stays small (tree caret, pin) only the touch area grows.
+- The split handle is the exception: it is only dragged and keeps a 20px touch area, because a larger one swallows taps on the buttons beside it.
+- The header's three-way theme control becomes one icon button that opens a menu (Light, Dark, System).
+- Inside the code editor's text and gutter (fold carets) targets follow the line height.
 
 ## Accessibility
 
@@ -610,6 +634,6 @@ Touch: below 768px interactive targets are at least 40px.
 - Accent hue and exact greys are a starting point; tune them on the first rendered screens, then freeze.
 - Text and syntax colours were checked by calculation after the first component sheet; re-measure when any colour changes.
 - Tree and table views are specified only at the chrome level.
-- Settings, file drop, drag-and-drop states and loading skeletons are not designed yet.
-- Templates B and C are described but not yet designed on screen.
+- Settings and loading skeletons are not designed yet.
+- Template C is described but not yet designed on screen.
 - This file has not been run through the `design.md` linter; dark tokens use a `dark-` prefix in the single `colors` map and the `sizes` and `motion` blocks are project extensions to the base format.

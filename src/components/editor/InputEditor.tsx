@@ -11,7 +11,10 @@ import {
 } from "@codemirror/view";
 import { useEffect, useRef, type RefObject } from "react";
 
+import { usePreferences } from "@/app/preferences";
+
 import { errorMark, setErrorRange } from "./errorMark";
+import { find, phrases } from "./find";
 import { editorTheme } from "./theme";
 
 interface Props {
@@ -26,7 +29,9 @@ interface Props {
 }
 
 export function InputEditor({ viewRef, label, wrap, error, language, onChange }: Props) {
+  const { lang } = usePreferences();
   const host = useRef<HTMLDivElement>(null);
+  const words = useRef(new Compartment());
   const wrapping = useRef(new Compartment());
   const attributes = useRef(new Compartment());
   const grammar = useRef(language);
@@ -47,8 +52,11 @@ export function InputEditor({ viewRef, label, wrap, error, language, onChange }:
           history(),
           drawSelection(),
           bracketMatching(),
-          keymap.of([...defaultKeymap, ...historyKeymap]),
+          // Before the default keys, so a language can take Backspace for its bracket pairs
           grammar.current ?? [],
+          find,
+          words.current.of([]),
+          keymap.of([...defaultKeymap, ...historyKeymap]),
           editorTheme,
           wrapping.current.of([]),
           attributes.current.of([]),
@@ -69,6 +77,10 @@ export function InputEditor({ viewRef, label, wrap, error, language, onChange }:
       viewRef.current = null;
     };
   }, [viewRef]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: words.current.reconfigure(phrases(lang)) });
+  }, [viewRef, lang]);
 
   useEffect(() => {
     viewRef.current?.dispatch({

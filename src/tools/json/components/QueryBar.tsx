@@ -21,7 +21,7 @@ export function QueryBar({ inputRef, value, invalid, note, onChange, onClose, t 
   useEffect(() => inputRef.current?.focus(), [inputRef]);
 
   return (
-    <search className="flex h-10 shrink-0 items-center gap-2 border-b pr-1 pl-3 focus-within:border-hairline-strong">
+    <search className="flex h-10 shrink-0 items-center gap-2 border-b pr-1 pl-3 focus-within:border-hairline-strong max-md:h-11">
       <input
         ref={inputRef}
         value={value}

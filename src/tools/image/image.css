@@ -1,0 +1,123 @@
+/* Screen template B. Layout only; colours, type and controls come from the shared tokens. */
+
+.img-list {
+  container: img-list / inline-size;
+}
+.img-cols,
+.img-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 80px 80px 56px 96px 160px 128px;
+  column-gap: 12px;
+  align-items: center;
+  padding-inline: 12px;
+}
+.img-cols > :first-child {
+  grid-column: 1 / 3;
+}
+.img-row {
+  min-height: 64px;
+  padding-block: 8px;
+}
+.img-sizes {
+  display: contents;
+}
+.img-size {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  white-space: nowrap;
+}
+.img-cap {
+  display: none;
+}
+.img-why {
+  margin: 0 12px 12px 72px;
+}
+
+/* Narrow lists: each row becomes a card */
+@container img-list (max-width: 919px) {
+  .img-cols {
+    display: none;
+  }
+  .img-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "thumb who who who"
+      "sizes sizes sizes sizes"
+      "stat stat pick ops";
+    row-gap: 8px;
+    padding-block: 12px;
+  }
+  .img-thumb {
+    grid-area: thumb;
+  }
+  .img-who {
+    grid-area: who;
+    padding-right: 40px;
+  }
+  .img-sizes {
+    grid-area: sizes;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+  .img-size {
+    align-items: flex-start;
+  }
+  .img-cap {
+    display: block;
+  }
+  .img-stat {
+    grid-area: stat;
+  }
+  .img-pick {
+    grid-area: pick;
+    width: 104px;
+  }
+  .img-ops {
+    grid-area: ops;
+  }
+  .img-entry {
+    position: relative;
+  }
+  .img-remove {
+    position: absolute;
+    top: 12px;
+    right: 8px;
+  }
+  .img-why {
+    margin-left: 12px;
+  }
+}
+
+@container img-list (max-width: 359px) {
+  .img-row {
+    grid-template-areas:
+      "thumb who who who"
+      "sizes sizes sizes sizes"
+      "stat stat stat stat"
+      "pick pick ops ops";
+  }
+}
+
+.img-progress {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.img-progress::-webkit-progress-bar {
+  background: transparent;
+}
+.img-progress::-webkit-progress-value {
+  background: var(--ink-secondary);
+  border-radius: 4px;
+}
+.img-progress::-moz-progress-bar {
+  background: var(--ink-secondary);
+  border-radius: 4px;
+}

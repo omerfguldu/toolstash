@@ -1,6 +1,8 @@
-import { undo } from "@codemirror/commands";
+import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import { redo, undo } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
-import type { EditorView } from "@codemirror/view";
+import { openSearchPanel } from "@codemirror/search";
+import { keymap, type EditorView } from "@codemirror/view";
 import {
   AlignLeftIcon,
   ArrowDownAZIcon,
@@ -9,12 +11,15 @@ import {
   CopyIcon,
   DownloadIcon,
   EraserIcon,
+  EyeOffIcon,
   FileTextIcon,
   FolderOpenIcon,
   IndentIncreaseIcon,
   ListTreeIcon,
   Minimize2Icon,
   SearchCodeIcon,
+  SearchIcon,
+  WandSparklesIcon,
   TableIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -36,8 +41,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import { copyText } from "@/hooks/copyText";
 import { useIncoming } from "@/hooks/useIncoming";
 import { fill, formatNumber } from "@/lib/i18n";
+import { hasMod } from "@/lib/platform";
 import { load, save } from "@/lib/storage";
 import type { ToolProps } from "@/tools/types";
 
@@ -47,8 +54,9 @@ import { StatusBar } from "./components/StatusBar";
 import { TableView } from "./components/TableView";
 import { Toolbar } from "./components/Toolbar";
 import { TreeView } from "./components/TreeView";
+import { applyEdit, formatDocument, jsonPath, valueAt, type Edit, type Path } from "./engine/edit";
 import { parsePath } from "./engine/jsonpath";
-import type { Indent, Mode, View } from "./engine/process";
+import { unitOf, type Indent, type Mode, type View } from "./engine/process";
 import { jsonStrings, type JsonStrings } from "./strings";
 import { LARGE_INPUT, useProcessor } from "./useProcessor";
 
@@ -59,7 +67,7 @@ const VIEWS: View[] = ["text", "tree", "table", "ts"];
 const VIEW_ICONS = { text: AlignLeftIcon, tree: ListTreeIcon, table: TableIcon, ts: CodeXmlIcon };
 /** How long typing has to pause before the error card appears, on top of the parse delay */
 const CARD_DELAY = 450;
-const grammar = json();
+const grammar = [json(), closeBrackets(), keymap.of(closeBracketsKeymap)];
 
 export default function JsonTool({ active }: ToolProps) {
   const { lang } = usePreferences();
@@ -160,21 +168,63 @@ export default function JsonTool({ active }: ToolProps) {
     const fixed = failure?.repair;
     if (!fixed || answer?.text !== text) return;
     replaceInput(fixed, "input.repair");
-    const repaired = editor.current?.state.doc.toString();
     focusInput();
+    offerUndo(t.repaired);
+  }
+
+  /** Confirms a change to the input and offers to take it back */
+  function offerUndo(title: string) {
+    const changed = editor.current?.state.doc.toString();
     const id = toast.add({
-      title: t.repaired,
+      title,
       type: "success",
       actionProps: {
         children: t.undo,
         onClick: () => {
           const view = editor.current;
-          if (view && view.state.doc.toString() === repaired) undo(view);
+          if (view && view.state.doc.toString() === changed) undo(view);
           toast.close(id);
           focusInput();
         },
       },
     });
+  }
+
+  /** Rewrites the input with one change to the document */
+  function editDocument(change: Edit) {
+    const view = editor.current;
+    if (!view) return null;
+    const result = applyEdit(view.state.doc.toString(), change, unitOf(indent));
+    if (!result) return null;
+    replaceInput(result.text, "input.tree");
+    const n = formatNumber(lang, result.count);
+    if (change.type === "delete") offerUndo(t.deleted);
+    else if (change.type === "deleteKey") offerUndo(fill(t.deletedN, { n }));
+    else if (change.type.startsWith("mask")) {
+      offerUndo(result.count === 1 ? t.masked1 : fill(t.maskedN, { n }));
+    }
+    return result;
+  }
+
+  function maskSensitive() {
+    if (failure) return void notice(t.fixFirst);
+    if (!current) return void notice(t.noOutput);
+    if (!editDocument({ type: "maskSensitive" })) notice(t.nothingSensitive);
+  }
+
+  function formatInput() {
+    const view = editor.current;
+    if (!view || !text.trim()) return;
+    if (failure) return void notice(t.fixFirst);
+    const before = view.state.doc.toString();
+    const next = formatDocument(before, unitOf(indent), sorted);
+    if (next !== null && next !== before) replaceInput(next, "input.format");
+  }
+
+  function copyNode(what: "value" | "path", path: Path) {
+    const source = editor.current?.state.doc.toString() ?? "";
+    const copied = what === "path" ? jsonPath(path) : valueAt(source, path, unitOf(indent));
+    if (copied !== null) void copyText(copied, { copied: t.copied, blocked: t.copyBlocked });
   }
 
   const chooseMode = (next: Mode) => {
@@ -230,6 +280,32 @@ export default function JsonTool({ active }: ToolProps) {
     },
   });
 
+  // Keys that work from anywhere in the tool, such as from the tree after an edit
+  const shortcuts = useRef({ formatInput, focusInput });
+  useEffect(() => {
+    shortcuts.current = { formatInput, focusInput };
+  });
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.shiftKey && event.altKey && event.code === "KeyF") {
+        event.preventDefault();
+        shortcuts.current.formatInput();
+        return;
+      }
+      const target = event.target as Element;
+      if (!hasMod(event) || event.key.toLowerCase() !== "z") return;
+      // Fields and editors undo their own text
+      if (target.closest?.("input, textarea, .cm-editor, [role=dialog]")) return;
+      const view = editor.current;
+      if (!view) return;
+      event.preventDefault();
+      (event.shiftKey ? redo : undo)(view);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [active]);
+
   useToolCommands("json", () => {
     const both = (key: keyof JsonStrings) => [jsonStrings.en[key], jsonStrings.tr[key]];
     const command = (
@@ -263,6 +339,12 @@ export default function JsonTool({ active }: ToolProps) {
       ),
       command("transform", "sort", "sortKeys", ArrowDownAZIcon, () => setSorted((v) => !v), sorted),
       command("transform", "types", "makeTypes", CodeXmlIcon, () => setView("ts")),
+      command("transform", "format-input", "formatInput", WandSparklesIcon, formatInput),
+      command("transform", "mask", "maskSensitive", EyeOffIcon, maskSensitive),
+      command("actions", "find", "find", SearchIcon, () => {
+        const view = editor.current;
+        if (view) openSearchPanel(view);
+      }),
       command("transform", "query", "queryPath", SearchCodeIcon, openQuery),
       command("actions", "copy", "copy", CopyIcon, () => void copy()),
       command("actions", "clear", "clear", EraserIcon, () => {
@@ -299,7 +381,25 @@ export default function JsonTool({ active }: ToolProps) {
         splitKey="json.split"
         resizeLabel={t.resize}
         input={
-          <Pane title={t.input} className="focus-within:border-hairline-strong">
+          <Pane
+            title={t.input}
+            className="focus-within:border-hairline-strong"
+            actions={
+              text &&
+              !failure && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="ml-auto font-normal text-ink-muted"
+                  onClick={formatInput}
+                  aria-keyshortcuts="Shift+Alt+F"
+                  title="Shift+Alt+F"
+                >
+                  {t.formatInput}
+                </Button>
+              )
+            }
+          >
             <div className="relative min-h-0 flex-1">
               <InputEditor
                 viewRef={editor}
@@ -341,6 +441,9 @@ export default function JsonTool({ active }: ToolProps) {
             actions={
               <>
                 {sorted && <span className="truncate type-caption">{t.sortedNote}</span>}
+                {view === "tree" && query?.path && (
+                  <span className="truncate type-caption">{t.readOnlyQuery}</span>
+                )}
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     render={
@@ -398,7 +501,16 @@ export default function JsonTool({ active }: ToolProps) {
                   {t.noMatches}
                 </output>
               ) : output.tree ? (
-                <TreeView rows={output.tree} t={t} lang={lang} />
+                <TreeView
+                  rows={output.tree}
+                  t={t}
+                  lang={lang}
+                  // Rows of a query result or of an older input do not point into this document
+                  onEdit={
+                    !query?.path && !failure && answer?.text === text ? editDocument : undefined
+                  }
+                  onCopy={copyNode}
+                />
               ) : output.table ? (
                 <TableView table={output.table} t={t} />
               ) : (

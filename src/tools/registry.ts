@@ -1,4 +1,4 @@
-import { BinaryIcon, BracesIcon, KeyRoundIcon } from "lucide-react";
+import { BinaryIcon, BracesIcon, ImageIcon, KeyRoundIcon } from "lucide-react";
 
 import type { ToolDefinition } from "./types";
 
@@ -11,6 +11,14 @@ export const tools: readonly [ToolDefinition, ...ToolDefinition[]] = [
     icon: BracesIcon,
     name: { en: "JSON", tr: "JSON" },
     load: () => import("./json/JsonTool"),
+  },
+  {
+    id: "image",
+    path: "/image",
+    category: "converters",
+    icon: ImageIcon,
+    name: { en: "Image converter", tr: "Görsel dönüştürücü" },
+    load: () => import("./image/ImageTool"),
   },
   {
     id: "jwt",

@@ -4,6 +4,8 @@ interface Handlers {
   onFiles: (files: File[]) => void;
   /** Text pasted outside any field. Leave out in a tool that only takes files */
   onText?: (text: string) => void;
+  /** True while files are held over the page */
+  onDrag?: (over: boolean) => void;
 }
 
 /**
@@ -36,6 +38,12 @@ export function useIncoming(active: boolean, handlers: Handlers) {
     const onDrag = (event: DragEvent) => {
       if (!event.dataTransfer?.types.includes("Files")) return;
       event.preventDefault();
+      if (event.type === "dragleave") {
+        // No element is entered next only when the files leave the window
+        if (!event.relatedTarget) latest.current.onDrag?.(false);
+        return;
+      }
+      latest.current.onDrag?.(event.type === "dragover");
       if (event.type !== "drop") return;
       event.stopPropagation();
       const files = [...event.dataTransfer.files];
@@ -45,10 +53,12 @@ export function useIncoming(active: boolean, handlers: Handlers) {
     document.addEventListener("paste", onPaste);
     document.addEventListener("dragover", onDrag, true);
     document.addEventListener("drop", onDrag, true);
+    document.addEventListener("dragleave", onDrag, true);
     return () => {
       document.removeEventListener("paste", onPaste);
       document.removeEventListener("dragover", onDrag, true);
       document.removeEventListener("drop", onDrag, true);
+      document.removeEventListener("dragleave", onDrag, true);
     };
   }, [active]);
 }
