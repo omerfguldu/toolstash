@@ -1,0 +1,300 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./styles/shadcn.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tokens from DESIGN.md. Change a value there first, then here. */
+:root {
+  color-scheme: light;
+
+  --canvas: #f7f7f8;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f0f0f2;
+  --active-line: #f4f4f6;
+  --hairline: #e4e4e8;
+  --hairline-strong: #d2d2d8;
+  --ink: #17171a;
+  --ink-secondary: #55555e;
+  --ink-muted: #6b6b76;
+  --ink-faint: #9a9aa4;
+  --brand: #5a5bd8;
+  --brand-hover: #4b4cc4;
+  --brand-press: #3e3fa8;
+  --accent-text: #4b4cc4;
+  --accent-soft: #ececfc;
+  --success: #197a42;
+  --success-soft: #e6f5ec;
+  --warning: #9c5208;
+  --warning-soft: #fbf0e0;
+  --error: #c4283f;
+  --error-soft: #fdecef;
+  --selection: #5a5bd829;
+  --syntax-key: #4a4fb8;
+  --syntax-string: #0f7a5a;
+  --syntax-number: #9c5208;
+  --syntax-boolean: #a3318f;
+  --syntax-null: #6b6b76;
+  --syntax-punctuation: #6b6b76;
+
+  --scrim: rgb(16 16 24 / 0.24);
+  --palette: color-mix(in srgb, var(--surface) 88%, transparent);
+  --elevation-float: 0 8px 24px rgb(16 16 24 / 0.1), 0 1px 2px rgb(16 16 24 / 0.06);
+  --elevation-dialog: 0 24px 64px rgb(16 16 24 / 0.18);
+
+  /* The names shadcn components read */
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-sunken);
+  --accent-foreground: var(--ink);
+  --destructive: var(--error);
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--accent-text);
+  --sidebar: var(--canvas);
+  --sidebar-foreground: var(--ink-secondary);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--surface-sunken);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--hairline);
+  --sidebar-ring: var(--accent-text);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --canvas: #0b0b0d;
+  --surface: #111114;
+  --surface-raised: #17171b;
+  --surface-sunken: #08080a;
+  --active-line: #15151a;
+  --hairline: #24242a;
+  --hairline-strong: #33333b;
+  --ink: #ededf0;
+  --ink-secondary: #a6a6b0;
+  --ink-muted: #85858f;
+  --ink-faint: #5f5f6b;
+  --brand: #5a5bd8;
+  --brand-hover: #6465de;
+  --brand-press: #4b4cc4;
+  --accent-text: #9a9bf8;
+  --accent-soft: #1b1b34;
+  --success: #4cc38a;
+  --success-soft: #10261b;
+  --warning: #e0a050;
+  --warning-soft: #2a2010;
+  --error: #f2738a;
+  --error-soft: #2c1218;
+  --selection: #8d8ef633;
+  --syntax-key: #9a9bf8;
+  --syntax-string: #5fd3a6;
+  --syntax-number: #e8a96a;
+  --syntax-boolean: #e08ad0;
+  --syntax-null: #85858f;
+  --syntax-punctuation: #85858f;
+
+  --scrim: rgb(0 0 0 / 0.5);
+  --palette: color-mix(in srgb, var(--surface-raised) 72%, transparent);
+  --elevation-float:
+    0 8px 24px rgb(0 0 0 / 0.4), 0 1px 2px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  --elevation-dialog: 0 24px 64px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.04);
+
+  /* Hover washes and secondary fills sit one step above the panes on dark */
+  --muted: var(--surface-raised);
+  --accent: var(--surface-raised);
+  --sidebar-accent: var(--surface-raised);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --hairline: #d2d2d8;
+  }
+  .dark {
+    --hairline: #33333b;
+  }
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-active-line: var(--active-line);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-press: var(--brand-press);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-scrim: var(--scrim);
+  --color-syntax-key: var(--syntax-key);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-number: var(--syntax-number);
+  --color-syntax-boolean: var(--syntax-boolean);
+  --color-syntax-null: var(--syntax-null);
+
+  --shadow-float: var(--elevation-float);
+  --shadow-dialog: var(--elevation-dialog);
+
+  /* DESIGN.md radius scale: xs 4, sm 6 (controls), md 8, lg 12 (panes), xl 16 (palette) */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 16px;
+  --radius-4xl: 9999px;
+}
+
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@utility type-display {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+@utility type-heading {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.006em;
+}
+@utility type-body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+@utility type-small {
+  font-size: 13px;
+  line-height: 1.45;
+}
+@utility type-caption {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.005em;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  font-feature-settings: "calt" 0;
+}
+
+/* Translucent chrome: the header and the command palette only */
+@utility material {
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+}
+
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline-strong) transparent;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply overflow-hidden bg-background type-body text-foreground;
+  }
+  ::selection {
+    background: var(--selection);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Theme changes are instant */
+.theme-switching * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  .dark {
+    --palette: var(--surface-raised);
+  }
+  .material {
+    background-color: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
+  }
+}

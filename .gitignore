@@ -47,3 +47,10 @@ next-env.d.ts
 
 # temp
 temp
+# vite
+dist
+dist-ssr
+*.local
+
+# local agent settings
+.claude/settings.local.json

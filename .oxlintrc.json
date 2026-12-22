@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+  "categories": {
+    "correctness": "error",
+    "perf": "warn"
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn"
+  },
+  "env": { "builtin": true },
+  "ignorePatterns": [
+    "temp/**",
+    "dist/**",
+    ".claude/**",
+    "src/components/ui/**",
+    "src/hooks/use-mobile.ts"
+  ]
+}
