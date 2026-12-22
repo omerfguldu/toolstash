@@ -1,0 +1,2 @@
+# LF everywhere: Oxfmt rejects the CRLF that Git would otherwise check out on Windows
+* text=auto eol=lf
