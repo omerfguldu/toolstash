@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { readJson } from "../../../lib/json/tokens.ts";
 import { parsePath } from "./jsonpath.ts";
 import { createProcessor, type Options } from "./process.ts";
-import { readJson } from "./tokens.ts";
 import { singular, typesText } from "./typescript.ts";
 
 const base: Options = { view: "text", mode: "format", indent: "2", sorted: false, path: "" };

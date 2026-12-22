@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Class names quoted in docs and agent skills are not used by the app */
+@source not "../.claude";
+@source not "../DESIGN.md";
 @import "tw-animate-css";
 @import "./styles/shadcn.css";
 @import "@fontsource-variable/geist";

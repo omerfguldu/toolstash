@@ -2,7 +2,7 @@
  * JSONPath without filters: $, .key, ['key'], [n], [-1], [start:end], [*], .* and ..key.
  * No expression evaluation, so a path can never run code.
  */
-import type { Token } from "./tokens.ts";
+import type { Token } from "../../../lib/json/tokens.ts";
 import type { Node } from "./tree.ts";
 
 export type Step = { deep: boolean } & (

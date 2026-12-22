@@ -1,5 +1,5 @@
 /** Turns a parse failure into plain terms: a message key and the range to underline. */
-import type { ParseFailure } from "./tokens.ts";
+import type { ParseFailure } from "../../../lib/json/tokens.ts";
 
 export type ErrorCode =
   | "eCommaBracket"

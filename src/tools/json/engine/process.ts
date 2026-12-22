@@ -1,10 +1,15 @@
+import { joinLines, joinTokens, toLines } from "../../../lib/json/format.ts";
+import {
+  readJson,
+  type ParseFailure,
+  type ParsedJson,
+  type Token,
+} from "../../../lib/json/tokens.ts";
 /** Everything the screen needs for one piece of input and one set of options. Runs in a worker. */
 import { explain, type Explanation } from "./explain.ts";
-import { joinLines, joinTokens, toLines } from "./format.ts";
 import { parsePath, queryJson } from "./jsonpath.ts";
 import { repairJson } from "./repair.ts";
 import { sortKeys } from "./sort.ts";
-import { readJson, type ParseFailure, type ParsedJson, type Token } from "./tokens.ts";
 import { buildTree, type Node } from "./tree.ts";
 import { typesText } from "./typescript.ts";
 import { tableOf, treeRows, type Table, type TreeRow } from "./views.ts";

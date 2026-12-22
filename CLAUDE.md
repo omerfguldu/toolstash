@@ -15,6 +15,8 @@ Vite, React, TypeScript, Tailwind v4, shadcn/ui on Base UI, CodeMirror 6.
 
 - `src/tools/registry.ts`: every tool. `src/tools/<id>/`: everything that belongs to one tool.
 - `src/app/`: shell (header, sidebar, command palette, preferences, router).
+- `src/components/`, `src/hooks/`, `src/lib/`: what tools share (two-pane layout, editors, status bar,
+  paste and file drop via `useIncoming`). Reuse these before writing a new one.
 - `src/components/ui/`: shadcn components, **edited to match DESIGN.md**. Never re-add with
   `--overwrite`; preview upstream changes with `npx shadcn@latest add <name> --diff`.
 
@@ -26,6 +28,7 @@ Vite, React, TypeScript, Tailwind v4, shadcn/ui on Base UI, CodeMirror 6.
    Sidebar, palette, address and pinning follow from that.
 3. Palette commands: `useToolCommands("<id>", ...)`.
 4. The tool stays mounted when hidden: window or document listeners only while `active`.
+   Every tool calls `useIncoming`, or a dropped file would replace the page.
 5. Use one of the screen templates in DESIGN.md: two-pane, file convert, request and result.
 6. Keep the logic free of the DOM, test it with `*.test.ts` (relative imports with `.ts`),
    and move heavy work to a worker.

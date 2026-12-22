@@ -1,6 +1,6 @@
 /** Row data for the tree and table views. */
-import { joinTokens } from "./format.ts";
-import { decodeString, type Token, type TokenKind } from "./tokens.ts";
+import { joinTokens } from "../../../lib/json/format.ts";
+import { decodeString, type Token, type TokenKind } from "../../../lib/json/tokens.ts";
 import type { Node } from "./tree.ts";
 
 export interface TreeRow {

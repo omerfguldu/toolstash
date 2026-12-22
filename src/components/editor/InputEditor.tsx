@@ -1,7 +1,6 @@
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { json } from "@codemirror/lang-json";
 import { bracketMatching } from "@codemirror/language";
-import { Compartment, EditorState } from "@codemirror/state";
+import { Compartment, EditorState, type Extension } from "@codemirror/state";
 import {
   drawSelection,
   EditorView,
@@ -19,19 +18,21 @@ interface Props {
   viewRef: RefObject<EditorView | null>;
   label: string;
   wrap: boolean;
-  error: { from: number; to: number } | null;
+  error?: { from: number; to: number } | null;
+  /** Grammar of the content, fixed for the life of the editor */
+  language?: Extension;
   /** immediate is true for a paste, a drop or a loaded file, false while typing */
   onChange: (text: string, immediate: boolean) => void;
-  onFile: (file: File) => void;
 }
 
-export function InputEditor({ viewRef, label, wrap, error, onChange, onFile }: Props) {
+export function InputEditor({ viewRef, label, wrap, error, language, onChange }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const wrapping = useRef(new Compartment());
   const attributes = useRef(new Compartment());
-  const handlers = useRef({ onChange, onFile });
+  const grammar = useRef(language);
+  const changed = useRef(onChange);
   useEffect(() => {
-    handlers.current = { onChange, onFile };
+    changed.current = onChange;
   });
 
   useEffect(() => {
@@ -47,26 +48,16 @@ export function InputEditor({ viewRef, label, wrap, error, onChange, onFile }: P
           drawSelection(),
           bracketMatching(),
           keymap.of([...defaultKeymap, ...historyKeymap]),
-          json(),
+          grammar.current ?? [],
           editorTheme,
           wrapping.current.of([]),
           attributes.current.of([]),
-          EditorView.domEventHandlers({
-            // A dropped file replaces the input instead of being inserted where it lands
-            drop: (event) => {
-              const file = event.dataTransfer?.files[0];
-              if (!file) return false;
-              event.preventDefault();
-              handlers.current.onFile(file);
-              return true;
-            },
-          }),
           EditorView.updateListener.of((update) => {
             if (!update.docChanged) return;
             const typing = update.transactions.some(
               (tr) => tr.isUserEvent("input.type") || tr.isUserEvent("delete"),
             );
-            handlers.current.onChange(update.state.doc.toString(), !typing);
+            changed.current(update.state.doc.toString(), !typing);
           }),
         ],
       }),
@@ -96,10 +87,20 @@ export function InputEditor({ viewRef, label, wrap, error, onChange, onFile }: P
     const length = view.state.doc.length;
     view.dispatch({
       effects: setErrorRange.of(
-        error && { from: Math.min(error.from, length), to: Math.min(error.to, length) },
+        error ? { from: Math.min(error.from, length), to: Math.min(error.to, length) } : null,
       ),
     });
   }, [viewRef, error]);
 
   return <div ref={host} className="h-full min-h-0" />;
+}
+
+/** Replaces the whole document as one edit, so undo brings the old text back */
+export function replaceDoc(view: EditorView, next: string, userEvent: string, anchor = 0) {
+  view.dispatch({
+    changes: { from: 0, to: view.state.doc.length, insert: next },
+    selection: { anchor: Math.min(anchor, next.replace(/\r\n?/g, "\n").length) },
+    userEvent,
+    scrollIntoView: true,
+  });
 }

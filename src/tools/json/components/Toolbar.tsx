@@ -1,5 +1,6 @@
 import { CopyIcon } from "lucide-react";
 
+import { Segmented, Toolbar as Bar } from "@/components/Toolbar";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -9,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import type { Indent, Mode } from "../engine/process";
 import type { JsonStrings } from "../strings";
@@ -33,18 +33,16 @@ export function Toolbar({ mode, onMode, indent, onIndent, canCopy, onCopy, onCle
   ];
 
   return (
-    <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-2 px-2 py-2 md:px-4">
-      <ToggleGroup
-        aria-label={t.outputStyle}
-        variant="segmented"
-        spacing={0.5}
-        value={[mode]}
-        onValueChange={([next]) => next && onMode(next as Mode)}
-        className="rounded-lg! bg-surface-sunken p-0.5"
-      >
-        <ToggleGroupItem value="format">{t.format}</ToggleGroupItem>
-        <ToggleGroupItem value="minify">{t.minify}</ToggleGroupItem>
-      </ToggleGroup>
+    <Bar>
+      <Segmented
+        label={t.outputStyle}
+        value={mode}
+        onChange={onMode}
+        options={[
+          { value: "format", label: t.format },
+          { value: "minify", label: t.minify },
+        ]}
+      />
 
       <Select items={indents} value={indent} onValueChange={(v) => v && onIndent(v as Indent)}>
         <SelectTrigger aria-label={t.indent} className="bg-surface">
@@ -70,6 +68,6 @@ export function Toolbar({ mode, onMode, indent, onIndent, canCopy, onCopy, onCle
           {t.clear}
         </Button>
       </div>
-    </div>
+    </Bar>
   );
 }

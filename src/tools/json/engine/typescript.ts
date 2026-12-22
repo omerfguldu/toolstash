@@ -2,8 +2,8 @@
  * TypeScript types for a document. All items of an array are merged into one shape, so a key that
  * some of them lack is optional and a value that differs becomes a union.
  */
-import { joinTokens, type Line } from "./format.ts";
-import { decodeString, type Token } from "./tokens.ts";
+import { joinTokens, type Line } from "../../../lib/json/format.ts";
+import { decodeString, type Token } from "../../../lib/json/tokens.ts";
 
 interface Shape {
   prims: Set<string>;

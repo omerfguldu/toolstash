@@ -456,6 +456,8 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 **Cursor.** Anything that acts on click shows the hand pointer: buttons, toggles, selects, menu and palette rows, disclosure summaries. Disabled controls keep the arrow, text fields the I-beam, the split divider `col-resize`.
 
+**Incoming content.** A paste outside any field, and a file dropped anywhere on a tool (header and status bar included), go to that tool. A drop never makes the browser open the file.
+
 **Keyboard hints.** `kbd` keys sit on `surface` with a hairline. The modifier follows the platform: `⌘` on macOS, `Ctrl` on Windows and Linux.
 
 **Keyboard shortcuts** are registered on `window`, so they work wherever focus is, including on `body`.
@@ -488,6 +490,10 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 **JSONPath query bar** (from the palette): a slim bar under the output pane header with a mono input (placeholder `$.languages[0]`), a quiet match count and a close button. The input has no focus ring (a heavy ring overwhelms so slim a bar): like the palette search, the caret shows focus and the bar's bottom hairline turns `hairline-strong`. The output follows as the user types, every view shows the result, and Copy and Download use it. Supported: `$`, `.key`, `['key']`, `[n]`, `[-1]`, `[start:end]`, `[*]`, `.*`, `..key`. An invalid path says so in the bar and keeps the last good result; no matches shows "Eşleşme yok" in the pane. `Esc` or close restores the full output and returns focus to the input. It appears and disappears instantly.
 
+**JWT tool** (template A, category Encoders). The input pane ("Token") wraps; a leading `Bearer ` and surrounding quotes are ignored. The output pane ("Decoded") shows one read-only JSON document `{ "header", "payload" }` with numbers exactly as written. Below it, inside the same pane, a "Times" list appears when the payload has `iat`, `nbf` or `exp`: claim name, local date and time, relative time ("3 days ago"), one 28px row each, in Geist with tabular figures. Toolbar: Copy (secondary) and Clear on the right. Status bar: a status badge (Expired on `error-soft`, Not yet valid on `warning-soft`, Active on `success-soft`, No expiry on `surface-sunken`), the algorithm, and always "Signature not verified". An unreadable token shows the error card without an action.
+
+**Base64 / URL tool** (template A, category Encoders). Toolbar: segmented Base64 | URL, segmented Encode | Decode, then Swap (ghost: the output becomes the input and the direction flips), Copy, Clear. Both panes wrap. Decoding accepts the standard and URL-safe alphabets, missing padding and line breaks. Two options live in the palette only: "URL-safe Base64" and "Keep URL structure"; while one is on, its name shows in the output pane header. Text is UTF-8; a result that is not text is an error, not garbled output. An invalid input shows the error card without an action and underlines the position when it is known.
+
 **Icons:** one line-icon set (Lucide), 16px in controls and 14px in dense rows, 1.5px stroke, `currentColor`.
 
 ## Language
@@ -516,6 +522,8 @@ Rules: all strings come from one dictionary keyed by role; numbers and sizes are
 | Theme | Light, Dark, System | Açık, Koyu, Sistem |
 | Query bar | Query, 1 match, {n} matches, No matches, This path is not valid, Close query | Sorgu, 1 eşleşme, {n} eşleşme, Eşleşme yok, Bu yol geçerli değil, Sorguyu kapat |
 | Pinning | Pin this tool, Unpin this tool | Bu aracı sabitle, Sabitlemeyi kaldır |
+| JWT | Token, Decoded, Paste a token here, Times, Issued, Valid from, Expires, Expired, Not yet valid, Active, No expiry, Signature not verified | Token, Çözülmüş, Token'ı buraya yapıştır, Zamanlar, Oluşturulma, Geçerlilik başlangıcı, Bitiş, Süresi dolmuş, Henüz geçerli değil, Geçerli, Bitiş tarihi yok, İmza doğrulanmadı |
+| Base64 / URL | Encode, Decode, Swap, Paste text here, URL-safe Base64, Keep URL structure | Kodla, Çöz, Yer değiştir, Metni buraya yapıştır, URL uyumlu Base64, URL yapısını koru |
 
 ## Motion
 

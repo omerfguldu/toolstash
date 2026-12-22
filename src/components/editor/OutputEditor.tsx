@@ -9,7 +9,7 @@ import { editorTheme } from "./theme";
 
 interface Props {
   value: string;
-  language: "json" | "ts";
+  language: "json" | "ts" | "text";
   wrap: boolean;
   label: string;
 }
@@ -67,7 +67,7 @@ export function OutputEditor({ value, language, wrap, label }: Props) {
   useEffect(() => {
     view.current?.dispatch({
       effects: settings.current.reconfigure([
-        language === "ts" ? (typescript ?? []) : json(),
+        language === "ts" ? (typescript ?? []) : language === "json" ? json() : [],
         wrap ? EditorView.lineWrapping : [],
         EditorView.contentAttributes.of({ "aria-label": label }),
       ]),
