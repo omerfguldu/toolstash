@@ -454,6 +454,8 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 **Button states.** Secondary, ghost and icon buttons: hover fills with `surface-sunken` (light) or `dark-surface-raised` (dark), pressed fills with `hairline`. Disabled: `ink-faint` text; filled and bordered variants also take a `surface-sunken` background and `hairline` border.
 
+**Cursor.** Anything that acts on click shows the hand pointer: buttons, toggles, selects, menu and palette rows, disclosure summaries. Disabled controls keep the arrow, text fields the I-beam, the split divider `col-resize`.
+
 **Keyboard hints.** `kbd` keys sit on `surface` with a hairline. The modifier follows the platform: `⌘` on macOS, `Ctrl` on Windows and Linux.
 
 **Keyboard shortcuts** are registered on `window`, so they work wherever focus is, including on `body`.

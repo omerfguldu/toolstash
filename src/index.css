@@ -263,6 +263,10 @@
   ::selection {
     background: var(--selection);
   }
+  button:not(:disabled, [data-disabled], [aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
