@@ -438,7 +438,7 @@ Single screen, no scrolling page. The app shell fills the viewport.
 Toolstash grows one tool at a time and can hold any kind of tool, so navigation must scale.
 
 - **Sidebar** (`{sizes.sidebar}`, on `canvas`, no border of its own): from top to bottom the brand row, the search button, the tool list and Settings. Only the list scrolls.
-- **Brand row** (`{sizes.brand-row}`, 8px from the top): the mark, "Toolstash" in `heading`, and on the right the button that closes the sidebar. The mark is a `{sizes.mark}` square in `ink` holding a T built from three blocks in `surface`.
+- **Brand row** (`{sizes.brand-row}`, 8px from the top): the mark, "Toolstash" in `heading`, and on the right the button that closes the sidebar. The mark is a `{sizes.mark}` square in `ink` holding a T built from three blocks in `surface`. The tab icon (`public/favicon.svg`) is the same mark, its colours following the browser's theme.
 - **Search button:** looks like a field (`surface`, hairline, control shadow), reads "Search commands / Komut ara" with a `kbd` hint, and opens the command palette.
 - **Tool list:** tools grouped by category. A category gets its quiet `small` sentence-case label (`ink-muted`) once it holds two tools; until then lone tools share one unlabelled block, set off by a hairline when it follows a labelled group. A "Pinned / Sabitlenenler" group sits on top and is hidden when nothing is pinned. Items are 32px with a 16px icon; the active item uses `accent-soft` and `accent-text`.
 - **Settings** (hairline above): one ghost button, "Settings / Ayarlar". It opens a popover above itself (`{sizes.settings-width}`, level 2, `lg` radius) with two captioned segmented controls: language (EN, TR) and theme (Light, Dark, System). Later preferences go here too.
