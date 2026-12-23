@@ -164,18 +164,19 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "relative flex cursor-pointer items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 max-md:min-h-10 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/checkbox-item relative flex cursor-pointer items-center gap-1.5 rounded-md py-1 pr-1.5 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-inset:pl-7 max-md:min-h-10 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       checked={checked}
       {...props}
     >
+      {/* A box that is seen while unticked, so the row reads as a choice */}
       <span
-        className="pointer-events-none absolute right-2 flex items-center justify-center"
+        className="pointer-events-none flex size-4 shrink-0 items-center justify-center rounded-sm border border-hairline-strong bg-surface text-primary-foreground group-data-checked/checkbox-item:border-primary group-data-checked/checkbox-item:bg-primary"
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
-        <MenuPrimitive.CheckboxItemIndicator>
-          <CheckIcon />
+        <MenuPrimitive.CheckboxItemIndicator className="flex">
+          <CheckIcon className="size-3 text-primary-foreground!" />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
       {children}

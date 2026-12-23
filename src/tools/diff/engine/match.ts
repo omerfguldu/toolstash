@@ -2,19 +2,21 @@
  * Decides which value of one document answers to which value of the other: object members by key,
  * array items by an identity field, otherwise by content, otherwise by position.
  */
-import type { Value } from "./values.ts";
+import { counts, type Equality, type Value } from "./values.ts";
 
-export interface Rules {
-  ignoreOrder: boolean;
+export interface Rules extends Equality {
   sortKeys: boolean;
   /** "auto", "none" or the name of the field that identifies array items */
   match: string;
+  /** Names of object members whose values do not count, wherever they are */
+  ignored: string[];
 }
 
 export interface Pair {
   a: Value | null;
   b: Value | null;
-  status: "same" | "changed" | "added" | "removed";
+  /** "ignored": a member left out by name, whose two sides do differ */
+  status: "same" | "changed" | "added" | "removed" | "ignored";
   /** Both sides are there and are different kinds of value */
   typeChanged: boolean;
   /** The item kept its identity but not its place in the array */
@@ -24,24 +26,30 @@ export interface Pair {
   bIndex: number;
   /** Matched children of two containers of one kind */
   kids: Pair[] | null;
+  /** An array item named by its identity field, such as id=1 */
+  tag?: string;
 }
 
 /** Array item index on one side to index on the other */
 type Links = Map<number, number>;
 
 /** Fields that identify items on their own; the last one only when some value is on both sides */
-const AUTO = ["id", "key", "name"];
+export const AUTO = ["id", "key", "name"];
 /** Above this many combinations, items between two anchors are paired by position */
 const DP_LIMIT = 40_000;
 const CROSS_LIMIT = 250_000;
 
+const memberNamed = (item: Value, field: string) =>
+  item.type === "object" ? item.kids!.find((kid) => kid.key === field) : undefined;
+
+// The value as written decides identity, even where the rules compare kinds only
 const scalarField = (item: Value, field: string) => {
-  const found = item.kids?.find((kid) => kid.key === field);
-  return item.type === "object" && found && !found.kids ? found.id : undefined;
+  const found = memberNamed(item, field);
+  return found && !found.kids ? found.own : undefined;
 };
 
 /** Every item is an object with its own value for the field */
-function identifies(items: Value[], field: string) {
+export function identifies(items: Value[], field: string) {
   const seen = new Set<number>();
   return items.every((item) => {
     const id = scalarField(item, field);
@@ -51,11 +59,14 @@ function identifies(items: Value[], field: string) {
   });
 }
 
-function identityField(a: Value[], b: Value[], match: string): string | null {
+function identityField(a: Value[], b: Value[], rules: Rules): string | null {
+  const { match } = rules;
   if (match === "none") return null;
   if (match !== "auto") return match;
   if (!a.length || !b.length) return null;
   const found = AUTO.find((field) => {
+    // A field whose values do not count cannot tell who is who
+    if (rules.ignored.includes(field)) return false;
     if (!identifies(a, field) || !identifies(b, field)) return false;
     if (field !== "name") return true;
     const values = new Set(a.map((item) => scalarField(item, field)));
@@ -129,14 +140,17 @@ export function stableLinks(links: Links): Set<number> {
 }
 
 /** How likely two items are one item that changed; 0 means they are not */
-function similarity(a: Value, b: Value): number {
+function similarity(a: Value, b: Value, rules: Rules): number {
   if (a.id === b.id) return 1;
   if (a.type === "object" && b.type === "object") {
-    const other = new Map(b.kids!.map((kid) => [kid.key, kid.id]));
-    const keys = new Set([...a.kids!.map((kid) => kid.key), ...other.keys()]).size;
+    const mine = a.kids!.filter((kid) => counts(kid, rules));
+    const other = new Map(
+      b.kids!.filter((kid) => counts(kid, rules)).map((kid) => [kid.key, kid.id]),
+    );
+    const keys = new Set([...mine.map((kid) => kid.key), ...other.keys()]).size;
     let shared = 0;
     let equal = 0;
-    for (const kid of a.kids!) {
+    for (const kid of mine) {
       if (!other.has(kid.key)) continue;
       shared++;
       if (other.get(kid.key) === kid.id) equal++;
@@ -154,17 +168,24 @@ function similarity(a: Value, b: Value): number {
 }
 
 /** Pairs the unlinked items between two anchors, keeping their order */
-function alignGap(a: Value[], b: Value[], gapA: number[], gapB: number[], links: Links) {
+function alignGap(
+  a: Value[],
+  b: Value[],
+  gapA: number[],
+  gapB: number[],
+  links: Links,
+  rules: Rules,
+) {
   const rows = gapA.length;
   const cols = gapB.length;
   if (!rows || !cols) return;
   if (rows * cols > DP_LIMIT) {
     for (let n = 0; n < Math.min(rows, cols); n++) {
-      if (similarity(a[gapA[n]!]!, b[gapB[n]!]!) > 0) links.set(gapA[n]!, gapB[n]!);
+      if (similarity(a[gapA[n]!]!, b[gapB[n]!]!, rules) > 0) links.set(gapA[n]!, gapB[n]!);
     }
     return;
   }
-  const scores = gapA.map((i) => gapB.map((j) => similarity(a[i]!, b[j]!)));
+  const scores = gapA.map((i) => gapB.map((j) => similarity(a[i]!, b[j]!, rules)));
   // best[x][y]: the highest total from item x of one gap and item y of the other onwards
   const best = Array.from({ length: rows + 1 }, () => new Float64Array(cols + 1));
   for (let x = rows - 1; x >= 0; x--) {
@@ -189,14 +210,14 @@ function alignGap(a: Value[], b: Value[], gapA: number[], gapB: number[], links:
 }
 
 /** Items that both moved and changed: the closest of what is left, from anywhere in the array */
-function alignAcross(a: Value[], b: Value[], links: Links, used: Set<number>) {
+function alignAcross(a: Value[], b: Value[], links: Links, used: Set<number>, rules: Rules) {
   const left = a.map((_, i) => i).filter((i) => !links.has(i) && a[i]!.kids);
   const right = b.map((_, j) => j).filter((j) => !used.has(j) && b[j]!.kids);
   if (left.length * right.length > CROSS_LIMIT) return;
   const close: [number, number, number][] = [];
   for (const i of left) {
     for (const j of right) {
-      const score = similarity(a[i]!, b[j]!);
+      const score = similarity(a[i]!, b[j]!, rules);
       // At least half of the members are the same
       if (score >= 0.55) close.push([score, i, j]);
     }
@@ -208,10 +229,9 @@ function alignAcross(a: Value[], b: Value[], links: Links, used: Set<number>) {
   }
 }
 
-function linkItems(a: Value[], b: Value[], rules: Rules): Links {
+function linkItems(a: Value[], b: Value[], rules: Rules, field: string | null): Links {
   const links: Links = new Map();
   const used = new Set<number>();
-  const field = identityField(a, b, rules.match);
 
   if (field !== null) {
     linkBy(
@@ -245,13 +265,13 @@ function linkItems(a: Value[], b: Value[], rules: Rules): Links {
     const gapB: number[] = [];
     for (let i = lastA + 1; i < end; i++) if (!links.has(i) && byContent(a[i]!)) gapA.push(i);
     for (let j = lastB + 1; j < endB; j++) if (!used.has(j) && byContent(b[j]!)) gapB.push(j);
-    alignGap(a, b, gapA, gapB, links);
+    alignGap(a, b, gapA, gapB, links, rules);
     for (const i of gapA) if (links.has(i)) used.add(links.get(i)!);
     lastA = end;
     lastB = endB;
   }
 
-  if (field === null) alignAcross(a, b, links, used);
+  if (field === null) alignAcross(a, b, links, used, rules);
   return links;
 }
 
@@ -314,7 +334,8 @@ function pairUp(
 
   const isArray = a.type === "array";
   if (isArray) noteFields(a.kids, b.kids, fields);
-  const links = isArray ? linkItems(a.kids, b.kids, rules) : linkMembers(a.kids, b.kids);
+  const field = isArray ? identityField(a.kids, b.kids, rules) : null;
+  const links = isArray ? linkItems(a.kids, b.kids, rules, field) : linkMembers(a.kids, b.kids);
   const stable = isArray ? stableLinks(links) : new Set(links.keys());
   const linked = new Map([...links].map(([i, j]) => [j, i]));
 
@@ -345,11 +366,37 @@ function pairUp(
     );
   });
   kids.push(...waiting);
-  if (!isArray && rules.sortKeys) {
-    kids.sort((x, y) => byName.compare((x.a ?? x.b)!.key!, (y.a ?? y.b)!.key!));
+  if (isArray) {
+    if (field !== null) for (const kid of kids) kid.tag = tagOf(kid.a ?? kid.b!, field);
+  } else {
+    for (const kid of kids) leaveOut(kid, rules);
+    if (rules.sortKeys) {
+      kids.sort((x, y) => byName.compare((x.a ?? x.b)!.key!, (y.a ?? y.b)!.key!));
+    }
   }
 
   pair.kids = kids;
-  pair.status = kids.some((kid) => kid.status !== "same" || kid.moved) ? "changed" : "same";
+  pair.status = kids.some(isChange) ? "changed" : "same";
   return pair;
+}
+
+const isChange = (kid: Pair) => kid.moved || (kid.status !== "same" && kid.status !== "ignored");
+
+function tagOf(item: Value, field: string) {
+  const found = memberNamed(item, field);
+  return found && !found.kids ? `${field}=${found.source}` : undefined;
+}
+
+/** What the rules say does not count among the members of an object */
+function leaveOut(member: Pair, rules: Rules) {
+  const { a, b } = member;
+  if (rules.ignored.includes((a ?? b)!.key!)) {
+    if (a && b && a.own === b.own) return;
+    // Both sides are shown as written, so there is nothing to match inside
+    member.status = "ignored";
+    member.kids = null;
+    member.typeChanged = false;
+  } else if (rules.nullMissing && !(a && b) && (a ?? b)!.type === "null") {
+    member.status = "same";
+  }
 }

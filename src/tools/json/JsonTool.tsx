@@ -14,6 +14,7 @@ import {
   EyeOffIcon,
   FileTextIcon,
   FolderOpenIcon,
+  GitCompareArrowsIcon,
   IndentIncreaseIcon,
   ListTreeIcon,
   Minimize2Icon,
@@ -25,6 +26,7 @@ import {
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
 import { useToolCommands, type Command } from "@/app/commands";
+import { sendToCompare } from "@/app/handoff";
 import { usePreferences } from "@/app/preferences";
 import { InputEditor, replaceDoc } from "@/components/editor/InputEditor";
 import { OutputEditor } from "@/components/editor/OutputEditor";
@@ -358,6 +360,10 @@ export default function JsonTool({ active }: ToolProps) {
       ),
       command("actions", "open", "openFile", FolderOpenIcon, () => filePicker.current?.click()),
       command("actions", "download", "download", DownloadIcon, download),
+      command("actions", "send-compare", "sendCompare", GitCompareArrowsIcon, () => {
+        const value = editor.current?.state.doc.toString();
+        if (value?.trim()) sendToCompare(value);
+      }),
     ];
   });
 

@@ -9,7 +9,14 @@ import { createComparer } from "./process.ts";
 import { changedRange, type Cell, type Counts } from "./rows.ts";
 import { canonicalNumber } from "./values.ts";
 
-const rules: Rules = { ignoreOrder: false, sortKeys: false, match: "auto" };
+const rules: Rules = {
+  ignoreOrder: false,
+  sortKeys: false,
+  match: "auto",
+  ignored: [],
+  structureOnly: false,
+  nullMissing: false,
+};
 
 function diff(a: unknown, b: unknown, changes: Partial<Rules> = {}) {
   const text = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v));
@@ -24,6 +31,7 @@ const counts = (given: Partial<Counts>): Counts => ({
   changed: 0,
   moved: 0,
   types: 0,
+  ignored: 0,
   ...given,
 });
 

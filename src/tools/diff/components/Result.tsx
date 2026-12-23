@@ -11,6 +11,7 @@ import { foldRows, isDifferent } from "../engine/fold";
 import type { Diff } from "../engine/process";
 import type { Cell, Mark, Row } from "../engine/rows";
 import type { DiffStrings } from "../strings";
+import { SIGN, TINT } from "../summary";
 
 /** Beyond this many lines only those in view are drawn, and none of them wraps */
 const LARGE = 1500;
@@ -18,6 +19,8 @@ const LINE = 21;
 
 export interface Jump {
   row: number;
+  /** The difference that starts on that row */
+  index: number;
   /** Changes on every request, so the same row can be asked for twice */
   stamp: number;
 }
@@ -38,21 +41,10 @@ interface Props {
 }
 
 type Line =
-  | { type: "fold"; from: number; count: number }
+  | { type: "fold"; from: number; count: number; ignored: number }
   | { type: "row"; index: number; side: "both" | "left" | "right" };
 
-const TINT: Record<Mark, string> = {
-  add: "bg-success-soft",
-  rem: "bg-error-soft",
-  chg: "bg-warning-soft",
-  mov: "bg-surface-sunken",
-};
-const SIGN: Record<Mark, [sign: string, colour: string, name: keyof DiffStrings]> = {
-  add: ["+", "text-success", "added"],
-  rem: ["−", "text-error", "removed"],
-  chg: ["~", "text-warning", "changed"],
-  mov: ["↕", "text-ink-secondary", "moved"],
-};
+const NAMES = { add: "added", rem: "removed", chg: "changed", mov: "moved" } as const;
 
 interface TextProps {
   cell: Cell;
@@ -63,8 +55,8 @@ function Text({ cell, large }: TextProps) {
   return (
     <span
       className={cn(
-        "min-w-0 flex-1",
-        large ? "truncate whitespace-pre" : "break-all whitespace-pre-wrap",
+        "max-w-full min-w-0 grow",
+        large ? "basis-0 truncate whitespace-pre" : "break-all whitespace-pre-wrap",
       )}
     >
       {"  ".repeat(cell.depth)}
@@ -79,7 +71,7 @@ function Text({ cell, large }: TextProps) {
         const range = cell.highlight?.token === i ? cell.highlight : null;
         return (
           // oxlint-disable-next-line react/no-array-index-key -- the tokens of a line never move
-          <span key={i} className={colour}>
+          <span key={i} className={cell.ignored ? "text-ink-muted" : colour}>
             {range ? (
               <>
                 {tok.x.slice(0, range.from)}
@@ -100,11 +92,11 @@ function Text({ cell, large }: TextProps) {
 
 function Sign({ mark, t }: { mark: Mark | null; t: DiffStrings }) {
   if (!mark) return <span className="w-6 shrink-0" />;
-  const [sign, colour, name] = SIGN[mark];
+  const [sign, colour] = SIGN[mark];
   return (
     <span className={cn("w-6 shrink-0 text-center font-medium", colour)}>
       <span aria-hidden>{sign}</span>
-      <span className="sr-only">{t[name]} </span>
+      <span className="sr-only">{t[NAMES[mark]]} </span>
     </span>
   );
 }
@@ -211,6 +203,7 @@ export function Result({
   const note = (cell: Cell) => {
     if (!cell.note) return "";
     if (cell.note.kind === "index") return fill(t.indexSource, { i: cell.note.index });
+    if (cell.note.kind === "ignored") return t.ignoredNote;
     const type = t[cell.note.type];
     return cell.note.changed ? fill(t.typeChanged, { type }) : type;
   };
@@ -222,12 +215,15 @@ export function Result({
       <div className={cn("flex min-w-0 items-start", cell.mark && TINT[cell.mark])}>
         <LineNumber value={cell.no} mark={cell.mark} />
         <Sign mark={cell.mark} t={t} />
-        <Text cell={cell} large={large} />
-        {cell.note && (
-          <span className="mr-8 shrink-0 pl-2 type-caption leading-[inherit] text-ink-secondary">
-            {note(cell)}
-          </span>
-        )}
+        {/* In a narrow column the note drops under its line rather than squeezing the code */}
+        <div className={cn("flex min-w-0 flex-1", !large && "flex-wrap")}>
+          <Text cell={cell} large={large} />
+          {cell.note && (
+            <span className="mr-8 ml-auto shrink-0 pl-2 type-caption leading-[inherit] text-ink-secondary">
+              {note(cell)}
+            </span>
+          )}
+        </div>
       </div>
     );
 
@@ -280,7 +276,12 @@ export function Result({
                 )}
               >
                 <ChevronDownIcon className="size-3.5" />
-                {fill(t.unchanged, { n: formatNumber(lang, line.count) })}
+                {line.ignored
+                  ? fill(t.hiddenIgnored, {
+                      n: formatNumber(lang, line.count),
+                      m: formatNumber(lang, line.ignored),
+                    })
+                  : fill(t.unchanged, { n: formatNumber(lang, line.count) })}
               </button>
             );
           }

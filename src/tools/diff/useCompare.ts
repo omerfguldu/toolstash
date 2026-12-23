@@ -47,18 +47,29 @@ export function useCompare(
     return () => instance.terminate();
   }, []);
 
-  const { ignoreOrder, sortKeys, match } = rules;
+  const { ignoreOrder, sortKeys, match, ignored, structureOnly, nullMissing } = rules;
   useEffect(() => {
     const id = ++latest.current;
     const large = source.length + target.length >= LARGE_INPUT;
     const delay = immediateRef.current ? 0 : large ? 300 : 150;
     immediateRef.current = true;
     const timer = setTimeout(() => {
-      const request: Request = { id, source, target, rules: { ignoreOrder, sortKeys, match } };
+      const chosen = { ignoreOrder, sortKeys, match, ignored, structureOnly, nullMissing };
+      const request: Request = { id, source, target, rules: chosen };
       worker.current?.postMessage(request);
     }, delay);
     return () => clearTimeout(timer);
-  }, [source, target, ignoreOrder, sortKeys, match, immediateRef]);
+  }, [
+    source,
+    target,
+    ignoreOrder,
+    sortKeys,
+    match,
+    ignored,
+    structureOnly,
+    nullMissing,
+    immediateRef,
+  ]);
 
   return { answer, lastDiff };
 }

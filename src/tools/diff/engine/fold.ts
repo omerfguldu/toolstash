@@ -1,13 +1,18 @@
 /** Which rows are shown: long runs without a difference fold into one line. */
 import type { Row } from "./rows.ts";
 
-export type Item = { type: "row"; index: number } | { type: "fold"; from: number; count: number };
+export type Item =
+  | { type: "row"; index: number }
+  | { type: "fold"; from: number; count: number; ignored: number };
 
 /** Unchanged lines kept around a difference */
 const CONTEXT = 3;
 
-export const isDifferent = (row: Row) =>
-  !row.left || !row.right || !!row.left.mark || !!row.right.mark;
+export const isDifferent = (row: Row) => !!(row.left?.mark || row.right?.mark);
+
+/** Whether the row starts an ignored difference */
+const isIgnored = (row: Row) =>
+  row.left?.note?.kind === "ignored" || row.right?.note?.kind === "ignored";
 
 /** `opened` holds the first row of each run the user has unfolded */
 export function foldRows(rows: Row[], onlyDifferences: boolean, opened: Set<number>): Item[] {
@@ -28,7 +33,10 @@ export function foldRows(rows: Row[], onlyDifferences: boolean, opened: Set<numb
     while (end < rows.length && keep[end] === keep[i]) end++;
     // A fold that stands for one line would save nothing
     if (keep[i] || end - i < 2 || opened.has(i)) items.push(...every(i, end));
-    else items.push({ type: "fold", from: i, count: end - i });
+    else {
+      const ignored = rows.slice(i, end).filter(isIgnored).length;
+      items.push({ type: "fold", from: i, count: end - i, ignored });
+    }
     i = end;
   }
   return items;

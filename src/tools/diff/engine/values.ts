@@ -9,8 +9,10 @@ export type ValueType = "object" | "array" | "string" | "number" | "boolean" | "
 
 export interface Value {
   type: ValueType;
-  /** Equal values share it */
+  /** Values that are equal under the rules share it */
   id: number;
+  /** Values that are written to mean the same share it, whatever the rules leave out */
+  own: number;
   /** The key this value sits under, decoded and as written; null outside objects */
   key: string | null;
   keySource: string | null;
@@ -48,8 +50,39 @@ export function canonicalNumber(source: string): string {
 
 const KINDS = { s: "string", n: "number", b: "boolean", z: "null" } as const;
 
-export function readValues(doc: ParsedJson, ids: Ids, ignoreOrder: boolean): Value {
+/** What the rules leave out of equality */
+export interface Equality {
+  ignoreOrder: boolean;
+  ignored: readonly string[];
+  structureOnly: boolean;
+  nullMissing: boolean;
+}
+
+export const EXACT: Equality = {
+  ignoreOrder: false,
+  ignored: [],
+  structureOnly: false,
+  nullMissing: false,
+};
+
+/** Whether an object member takes part in deciding if two objects are equal */
+export const counts = (member: Value, rules: Equality) =>
+  !rules.ignored.includes(member.key!) && !(rules.nullMissing && member.type === "null");
+
+export function readValues(doc: ParsedJson, ids: Ids, rules: Equality): Value {
   const { toks } = doc;
+  const ignored = new Set(rules.ignored);
+  const loose = rules.structureOnly || rules.nullMissing || ignored.size > 0;
+
+  const signatureOf = (isObject: boolean, kids: Value[], pick: (kid: Value) => number) => {
+    if (isObject) {
+      // Sorting is stable, so repeated keys keep their order among themselves
+      const members = kids.map((kid) => `${kid.key!.length}:${kid.key}=${pick(kid)}`);
+      return `{${members.sort().join(",")}`;
+    }
+    const items = kids.map(pick);
+    return `[${(rules.ignoreOrder ? items.sort((a, b) => a - b) : items).join(",")}`;
+  };
 
   const read = (node: Node, inObject: boolean): Value => {
     const first = toks[node.start]!;
@@ -70,19 +103,21 @@ export function readValues(doc: ParsedJson, ids: Ids, ignoreOrder: boolean): Val
           : type === "number"
             ? canonicalNumber(first.x)
             : first.x;
-      return { ...base, type, id: ids(`${first.c}${meaning}`), kids: null };
+      const own = ids(`${first.c}${meaning}`);
+      return { ...base, type, own, id: rules.structureOnly ? ids(first.c) : own, kids: null };
     }
     const kids = node.kids.map((kid) => read(kid, node.isObject));
-    let signature: string;
-    if (node.isObject) {
-      // Sorting is stable, so repeated keys keep their order among themselves
-      const members = kids.map((kid) => `${kid.key!.length}:${kid.key}=${kid.id}`);
-      signature = `{${members.sort().join(",")}`;
-    } else {
-      const items = kids.map((kid) => kid.id);
-      signature = `[${(ignoreOrder ? items.sort((a, b) => a - b) : items).join(",")}`;
+    const own = ids(signatureOf(node.isObject, kids, (kid) => kid.own));
+    let id = own;
+    if (loose) {
+      const counted = node.isObject
+        ? kids.filter(
+            (kid) => !ignored.has(kid.key!) && !(rules.nullMissing && kid.type === "null"),
+          )
+        : kids;
+      id = ids(signatureOf(node.isObject, counted, (kid) => kid.id));
     }
-    return { ...base, type: node.isObject ? "object" : "array", id: ids(signature), kids };
+    return { ...base, type: node.isObject ? "object" : "array", own, id, kids };
   };
 
   return read(buildTree(toks), false);

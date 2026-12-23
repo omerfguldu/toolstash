@@ -3,6 +3,7 @@ import { locateError, type JsonError } from "../../../lib/json/explain.ts";
 import { repairJson } from "../../../lib/json/repair.ts";
 import { readJson, type ParsedJson, type ParseFailure } from "../../../lib/json/tokens.ts";
 import { compareValues, type Rules } from "./match.ts";
+import { makePatch, type Operation } from "./patch.ts";
 import { layOut, type Layout } from "./rows.ts";
 import { createIds, readValues } from "./values.ts";
 
@@ -12,6 +13,8 @@ export type Side =
   | { status: "ok"; size: number };
 
 export interface Diff extends Layout {
+  /** What turns the source into the target, as far as the rules see a difference */
+  patch: Operation[];
   /** Fields that could identify array items, for the "match by" choice */
   fields: string[];
 }
@@ -52,12 +55,12 @@ export function createComparer() {
     const ids = createIds();
     const fields = new Set<string>();
     const root = compareValues(
-      readValues(a.doc, ids, rules.ignoreOrder),
-      readValues(b.doc, ids, rules.ignoreOrder),
+      readValues(a.doc, ids, rules),
+      readValues(b.doc, ids, rules),
       rules,
       fields,
     );
-    result.diff = { ...layOut(root, rules), fields: [...fields] };
+    result.diff = { ...layOut(root, rules), patch: makePatch(root, rules), fields: [...fields] };
     return result;
   };
 }

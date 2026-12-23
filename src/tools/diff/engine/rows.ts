@@ -1,14 +1,16 @@
 /** Turns matched values into the rows of the aligned view, and lists the differences in them. */
-import type { Path } from "../../../lib/json/path.ts";
+import { jsonPath, type Path } from "../../../lib/json/path.ts";
 import type { Token } from "../../../lib/json/tokens.ts";
 import type { Pair, Rules } from "./match.ts";
 import type { Value, ValueType } from "./values.ts";
+import { writeValue } from "./write.ts";
 
 export type Mark = "add" | "rem" | "chg" | "mov";
 
 export type Note =
   | { kind: "index"; index: number }
-  | { kind: "type"; type: ValueType; changed: boolean };
+  | { kind: "type"; type: ValueType; changed: boolean }
+  | { kind: "ignored" };
 
 export interface Cell {
   /** Line number in this column */
@@ -17,6 +19,8 @@ export interface Cell {
   toks: Token[];
   mark: Mark | null;
   note?: Note;
+  /** A value the rules leave out, though its two sides differ */
+  ignored?: boolean;
   /** The changed characters of a string: which token, from and to */
   highlight?: { token: number; from: number; to: number };
 }
@@ -45,6 +49,28 @@ export interface Counts {
   moved: number;
   /** How many of the changed ones are a different kind of value now */
   types: number;
+  /** Members that differ but are left out by name */
+  ignored: number;
+}
+
+/** One side of a difference, short enough to list */
+export interface Preview {
+  type: ValueType;
+  text: string;
+  masked: string;
+}
+
+/** One difference as the list view and the report tell it */
+export interface Change {
+  kind: Mark;
+  typeChanged: boolean;
+  /** Where it is, with array items named by their identity field */
+  where: string;
+  /** Where it is by position only, which gives nothing away */
+  plain: string;
+  /** For a moved item both hold its position */
+  a: Preview | null;
+  b: Preview | null;
 }
 
 export interface Layout {
@@ -52,7 +78,11 @@ export interface Layout {
   entries: Entry[];
   /** The first row of each difference, in reading order */
   differences: number[];
+  /** What each of those differences is */
+  changes: Change[];
   counts: Counts;
+  /** Names of the ignored fields that do differ */
+  ignoredNames: string[];
 }
 
 interface Line {
@@ -111,15 +141,53 @@ export function changedRange(a: string, b: string) {
   };
 }
 
+/** A value in a list or report is cut at this length */
+const PREVIEW = 200;
+
+const preview = (value: Value): Preview => ({
+  type: value.type,
+  text: writeValue(value, { limit: PREVIEW }),
+  masked: writeValue(value, { limit: PREVIEW, mask: true }),
+});
+const position = (index: number): Preview => {
+  const text = `[${index}]`;
+  return { type: "number", text, masked: text };
+};
+
+/** A place in the document, spelled with and without identity fields */
+interface Place {
+  where: string;
+  plain: string;
+}
+const written = (path: string) => path.replace(/^\./, "") || "$";
+
 export function layOut(root: Pair, rules: Rules): Layout {
   const rows: Row[] = [];
   const entries: Entry[] = [];
   const differences: number[] = [];
-  const counts: Counts = { added: 0, removed: 0, changed: 0, moved: 0, types: 0 };
+  const changes: Change[] = [];
+  const counts: Counts = { added: 0, removed: 0, changed: 0, moved: 0, types: 0, ignored: 0 };
+  const ignoredNames = new Set<string>();
   let leftNo = 0;
   let rightNo = 0;
 
-  const difference = () => differences.push(rows.length) - 1;
+  const difference = (
+    kind: Mark,
+    place: Place,
+    a: Preview | null,
+    b: Preview | null,
+    typeChanged = false,
+  ) => {
+    changes.push({
+      kind,
+      typeChanged,
+      where: written(place.where),
+      plain: written(place.plain),
+      a,
+      b,
+    });
+    return differences.push(rows.length) - 1;
+  };
 
   const push = (
     left: (Line & Partial<Cell>) | null,
@@ -138,6 +206,7 @@ export function layOut(root: Pair, rules: Rules): Layout {
   const emit = (
     pair: Pair,
     path: Path,
+    place: Place,
     depth: number,
     commaA: boolean,
     commaB: boolean,
@@ -153,12 +222,38 @@ export function layOut(root: Pair, rules: Rules): Layout {
         b: b && { from: b.from, to: b.to },
       }) - 1;
 
+    if (pair.status === "ignored") {
+      counts.ignored++;
+      ignoredNames.add((a ?? b)!.key!);
+      const left = a ? linesOf(a, depth, commaA, rules.sortKeys) : [];
+      const right = b ? linesOf(b, depth, commaB, rules.sortKeys) : [];
+      for (let n = 0; n < Math.max(left.length, right.length); n++) {
+        const side = (line: Line | undefined) =>
+          line
+            ? {
+                ...line,
+                mark,
+                ignored: true,
+                note: n === 0 ? ({ kind: "ignored" } as const) : undefined,
+              }
+            : null;
+        push(side(left[n]), side(right[n]), entry, diff);
+      }
+      return;
+    }
+
     if (!a || !b) {
-      const own = a ? "rem" : "add";
-      counts[a ? "removed" : "added"]++;
-      const id = difference();
+      // A null that counts as missing is shown where it is written, unmarked
+      let own = mark;
+      let id = diff;
+      if (pair.status !== "same") {
+        own = a ? "rem" : "add";
+        counts[a ? "removed" : "added"]++;
+        const value = preview((a ?? b)!);
+        id = difference(own, place, a ? value : null, b ? value : null);
+      }
       for (const line of linesOf((a ?? b)!, depth, a ? commaA : commaB, rules.sortKeys)) {
-        const cell = { ...line, mark: own as Mark };
+        const cell = { ...line, mark: own };
         push(a ? cell : null, b ? cell : null, entry, id);
       }
       return;
@@ -166,7 +261,7 @@ export function layOut(root: Pair, rules: Rules): Layout {
 
     if (pair.moved) {
       counts.moved++;
-      diff = difference();
+      diff = difference("mov", place, position(pair.aIndex), position(pair.bIndex));
       mark = "mov";
     }
     const movedNote = (index: number): Note | undefined =>
@@ -176,7 +271,7 @@ export function layOut(root: Pair, rules: Rules): Layout {
       counts.changed++;
       if (pair.typeChanged) counts.types++;
       // A moved item that also changed is two differences on one row
-      const id = difference();
+      const id = difference("chg", place, preview(a), preview(b), pair.typeChanged);
       const left = linesOf(a, depth, commaA, rules.sortKeys);
       const right = linesOf(b, depth, commaB, rules.sortKeys);
       const range =
@@ -241,7 +336,20 @@ export function layOut(root: Pair, rules: Rules): Layout {
         seen.set(key, nth + 1);
         segment = { key, nth };
       }
-      emit(kid, [...path, segment], depth + 1, moreA[i]!, moreB[i]!, mark, diff);
+      const plain = place.plain + jsonPath([segment]).slice(1);
+      const named = kid.tag
+        ? `${place.where}[${kid.tag}]`
+        : place.where + jsonPath([segment]).slice(1);
+      emit(
+        kid,
+        [...path, segment],
+        { where: named, plain },
+        depth + 1,
+        moreA[i]!,
+        moreB[i]!,
+        mark,
+        diff,
+      );
     });
 
     push(
@@ -252,6 +360,6 @@ export function layOut(root: Pair, rules: Rules): Layout {
     );
   };
 
-  emit(root, [], 0, false, false, null, null);
-  return { rows, entries, differences, counts };
+  emit(root, [], { where: "", plain: "" }, 0, false, false, null, null);
+  return { rows, entries, differences, changes, counts, ignoredNames: [...ignoredNames] };
 }

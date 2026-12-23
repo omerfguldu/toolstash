@@ -9,35 +9,31 @@ import {
   ArrowLeftRightIcon,
   ArrowUpDownIcon,
   ArrowUpIcon,
-  CheckIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   CircleCheckIcon,
+  CircleSlashIcon,
   CircleXIcon,
-  CopyIcon,
+  Columns2Icon,
   EraserIcon,
   FileTextIcon,
   FilterIcon,
   FolderOpenIcon,
+  ListIcon,
   PanelTopIcon,
-  TextCursorInputIcon,
+  ShapesIcon,
+  VenetianMaskIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 import { useToolCommands, type Command } from "@/app/commands";
+import { takeForCompare } from "@/app/handoff";
 import { usePreferences } from "@/app/preferences";
 import { InputEditor, replaceDoc } from "@/components/editor/InputEditor";
 import { EmptyState } from "@/components/EmptyState";
 import { JsonErrorCard } from "@/components/JsonErrorCard";
 import { StatusBadge, StatusBar } from "@/components/StatusBar";
-import { Toolbar } from "@/components/Toolbar";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { copyText } from "@/hooks/copyText";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -45,17 +41,20 @@ import { useErrorCard } from "@/hooks/useErrorCard";
 import { useIncoming } from "@/hooks/useIncoming";
 import { fill, formatNumber } from "@/lib/i18n";
 import { joinLines, toLines } from "@/lib/json/format";
-import { jsonPath } from "@/lib/json/path";
 import { readJson } from "@/lib/json/tokens";
 import { load, save } from "@/lib/storage";
 import type { ToolProps } from "@/tools/types";
 
+import { Changes, type Kind } from "./components/Changes";
+import { CompareToolbar, type View } from "./components/CompareToolbar";
 import { Result, type Jump } from "./components/Result";
-import { Rules } from "./components/Rules";
+import { RowMenu, type RowMenuState } from "./components/RowMenu";
 import { SideHead } from "./components/SideHead";
 import type { Rules as RuleSet } from "./engine/match";
 import type { Side } from "./engine/process";
+import { exportActions } from "./exports";
 import { diffStrings, type DiffStrings } from "./strings";
+import { SIGN, summarise } from "./summary";
 import { LARGE_INPUT, useCompare } from "./useCompare";
 
 const SAMPLES = [
@@ -63,14 +62,33 @@ const SAMPLES = [
   '{"requestId":"c07b","users":[{"id":2,"name":"Alan","role":"editor","age":41},{"id":1,"name":"Ada Lovelace","role":"admin","age":36,"active":true,"tags":["a","b"]},{"id":3,"name":"Grace","role":"viewer","age":45}],"meta":{"total":3}}',
 ] as const;
 
-const DEFAULT_RULES: RuleSet = { ignoreOrder: false, sortKeys: false, match: "auto" };
-const isRules = (v: unknown) =>
-  typeof v === "object" &&
-  v !== null &&
-  typeof (v as RuleSet).ignoreOrder === "boolean" &&
-  typeof (v as RuleSet).sortKeys === "boolean" &&
-  typeof (v as RuleSet).match === "string";
-
+const DEFAULT_RULES: RuleSet = {
+  ignoreOrder: false,
+  sortKeys: false,
+  match: "auto",
+  ignored: [],
+  structureOnly: false,
+  nullMissing: false,
+};
+/** Rules saved by an earlier version lack the newer ones */
+const isRules = (v: unknown) => {
+  if (typeof v !== "object" || v === null) return false;
+  const rules = v as Partial<RuleSet>;
+  const flag = (value: unknown) => value === undefined || typeof value === "boolean";
+  return (
+    typeof rules.ignoreOrder === "boolean" &&
+    typeof rules.sortKeys === "boolean" &&
+    typeof rules.match === "string" &&
+    (rules.ignored === undefined ||
+      (Array.isArray(rules.ignored) && rules.ignored.every((name) => typeof name === "string"))) &&
+    flag(rules.structureOnly) &&
+    flag(rules.nullMissing)
+  );
+};
+const loadRules = (): RuleSet => ({
+  ...DEFAULT_RULES,
+  ...load("diff.rules", DEFAULT_RULES, isRules),
+});
 const grammar = [json(), closeBrackets(), keymap.of(closeBracketsKeymap)];
 const SIDES = [0, 1] as const;
 type Index = (typeof SIDES)[number];
@@ -103,7 +121,12 @@ export default function DiffTool({ active }: ToolProps) {
 
   const [texts, setTexts] = useState<[string, string]>(["", ""]);
   const [names, setNames] = useState<[string | null, string | null]>([null, null]);
-  const [rules, setRules] = useState<RuleSet>(() => load("diff.rules", DEFAULT_RULES, isRules));
+  const [rules, setRules] = useState(loadRules);
+  const [view, setView] = useState<View>(() =>
+    load("diff.view", "aligned", (v) => v === "aligned" || v === "list"),
+  );
+  const [mask, setMask] = useState(() => load("diff.mask", false, (v) => typeof v === "boolean"));
+  const [filter, setFilter] = useState<Kind>("all");
   const [onlyDifferences, setOnlyDifferences] = useState(() =>
     load("diff.onlyDifferences", true, (v) => typeof v === "boolean"),
   );
@@ -116,7 +139,7 @@ export default function DiffTool({ active }: ToolProps) {
   const [showSame, setShowSame] = useState(false);
   const [current, setCurrent] = useState(-1);
   const [jumpTo, setJumpTo] = useState<Jump | null>(null);
-  const [menu, setMenu] = useState<{ entry: number; anchor: HTMLElement } | null>(null);
+  const [menu, setMenu] = useState<RowMenuState | null>(null);
 
   const { answer, lastDiff } = useCompare(texts[0], texts[1], rules, immediate, (result) => {
     if (result.diff) {
@@ -135,6 +158,11 @@ export default function DiffTool({ active }: ToolProps) {
   const diff = filled ? (answer?.result.diff ?? (broken ? lastDiff : null)) : null;
   const stale = !!diff && !answer?.result.diff;
   const count = diff?.differences.length ?? 0;
+  const listed = view === "list";
+  // A filter for a kind that no longer occurs shows everything
+  const kind = diff?.changes.some((change) => change.kind === filter) ? filter : "all";
+  const shown =
+    diff?.changes.flatMap((change, i) => (kind === "all" || change.kind === kind ? i : [])) ?? [];
 
   // A new comparison starts folded and before the first difference
   const [seen, setSeen] = useState(diff);
@@ -249,22 +277,64 @@ export default function DiffTool({ active }: ToolProps) {
     save("diff.onlyDifferences", next);
   }
 
-  function jump(step: 1 | -1) {
-    if (!diff || !count || stale) return;
-    const next = current < 0 ? (step > 0 ? 0 : count - 1) : (current + step + count) % count;
-    setCurrent(next);
+  function goTo(index: number) {
+    if (!diff) return;
+    setCurrent(index);
     setShowSame(true);
     if (mobile && open) setOpen(false);
-    setJumpTo({ row: diff.differences[next]!, stamp: performance.now() });
+    setJumpTo({ row: diff.differences[index]!, index, stamp: performance.now() });
   }
+
+  function jump(step: 1 | -1) {
+    // The list steps through what its filter shows
+    const order = listed ? shown : (diff?.differences.map((_, i) => i) ?? []);
+    if (!order.length || stale) return;
+    const at = order.indexOf(current);
+    const next =
+      at < 0 ? (step > 0 ? 0 : order.length - 1) : (at + step + order.length) % order.length;
+    goTo(order[next]!);
+  }
+
+  function chooseView(next: View) {
+    setView(next);
+    setMenu(null);
+    save("diff.view", next);
+  }
+
+  function showAligned(index: number) {
+    chooseView("aligned");
+    goTo(index);
+  }
+
+  function chooseMask(next: boolean) {
+    setMask(next);
+    save("diff.mask", next);
+  }
+
+  function toggleIgnored(name: string) {
+    const ignored = rules.ignored.includes(name)
+      ? rules.ignored.filter((other) => other !== name)
+      : [...rules.ignored, name];
+    changeRules({ ...rules, ignored });
+  }
+
+  const copy = (text: string) => void copyText(text, { copied: t.copied, blocked: t.copyBlocked });
+
+  const actions = exportActions({
+    diff,
+    stale,
+    texts,
+    sides,
+    match: rules.match,
+    mask,
+    t,
+    lang,
+    copy,
+  });
 
   function copyValue(range: { from: number; to: number }, text: string) {
     const parsed = readJson(text.slice(range.from, range.to));
-    if (!parsed.ok) return;
-    void copyText(joinLines(toLines(parsed.toks), "  "), {
-      copied: t.copied,
-      blocked: t.copyBlocked,
-    });
+    if (parsed.ok) copy(joinLines(toLines(parsed.toks), "  "));
   }
 
   function showInInput(ranges: ({ from: number; to: number } | null)[]) {
@@ -309,8 +379,15 @@ export default function DiffTool({ active }: ToolProps) {
     handle.addEventListener("lostpointercapture", end);
   }
 
+  const receive = useRef(paste);
   useEffect(() => {
-    if (active) source.current?.focus();
+    receive.current = paste;
+  });
+  useEffect(() => {
+    if (!active) return;
+    source.current?.focus();
+    const text = takeForCompare();
+    if (text !== null) receive.current(text);
   }, [active]);
 
   useIncoming(active, { onFiles: takeFiles, onText: paste });
@@ -369,7 +446,29 @@ export default function DiffTool({ active }: ToolProps) {
         () => changeRules({ ...rules, sortKeys: !rules.sortKeys }),
         rules.sortKeys,
       ),
+      command(
+        "transform",
+        "structure",
+        "structureOnly",
+        ShapesIcon,
+        () => changeRules({ ...rules, structureOnly: !rules.structureOnly }),
+        rules.structureOnly,
+      ),
+      command(
+        "transform",
+        "null",
+        "nullMissing",
+        CircleSlashIcon,
+        () => changeRules({ ...rules, nullMissing: !rules.nullMissing }),
+        rules.nullMissing,
+      ),
       command("transform", "swap", "swap", ArrowLeftRightIcon, swap),
+      command("view", "aligned", "alignedView", Columns2Icon, () => chooseView("aligned"), !listed),
+      command("view", "list", "listView", ListIcon, () => chooseView("list"), listed),
+      command("view", "mask", "maskValues", VenetianMaskIcon, () => chooseMask(!mask), mask),
+      ...actions
+        .filter((action) => !action.disabled)
+        .map((action) => command("actions", action.id, action.label, action.icon, action.run)),
       command("actions", "next", "next", ArrowDownIcon, () => jump(1)),
       command("actions", "previous", "previous", ArrowUpIcon, () => jump(-1)),
       command("actions", "open-source", "openSource", FolderOpenIcon, () =>
@@ -451,19 +550,6 @@ export default function DiffTool({ active }: ToolProps) {
     </>
   );
 
-  const added = diff?.counts;
-  const summary = added && [
-    { key: "add", sign: "+", colour: "text-success", n: added.added, text: t.addedN },
-    { key: "rem", sign: "−", colour: "text-error", n: added.removed, text: t.removedN },
-    {
-      key: "chg",
-      sign: "~",
-      colour: "text-warning",
-      n: added.changed,
-      text: added.types ? t.changedTypesN : t.changedN,
-    },
-    { key: "mov", sign: "↕", colour: "text-ink-secondary", n: added.moved, text: t.movedN },
-  ];
   const failed = SIDES.find((i) => sides[i]?.status === "error");
 
   function status() {
@@ -480,31 +566,36 @@ export default function DiffTool({ active }: ToolProps) {
       );
     }
     if (diff) {
+      const ignored = diff.counts.ignored > 0 && (
+        <span key="ignored">
+          {fill(t.ignoredN, { n: formatNumber(lang, diff.counts.ignored) })}
+        </span>
+      );
       if (!count) {
         return (
-          <StatusBadge tone="success" icon={CircleCheckIcon}>
-            {t.noDifferences}
-          </StatusBadge>
+          <>
+            <StatusBadge tone="success" icon={CircleCheckIcon}>
+              {t.noDifferences}
+            </StatusBadge>
+            {ignored}
+          </>
         );
       }
-      return summary!.map(
-        (item) =>
-          item.n > 0 && (
-            <span key={item.key} className="flex items-center gap-1">
-              <b className={cn("font-semibold", item.colour)} aria-hidden>
-                {item.sign}
+      return (
+        <>
+          {summarise(diff.counts, t, lang).map((item) => (
+            <span key={item.mark} className="flex items-center gap-1">
+              <b className={cn("font-semibold", SIGN[item.mark][1])} aria-hidden>
+                {SIGN[item.mark][0]}
               </b>
-              <span className="max-md:sr-only">
-                {fill(item.text, {
-                  n: formatNumber(lang, item.n),
-                  types: formatNumber(lang, added!.types),
-                })}
-              </span>
+              <span className="max-md:sr-only">{item.text}</span>
               <span className="md:hidden" aria-hidden>
-                {formatNumber(lang, item.n)}
+                {item.n}
               </span>
             </span>
-          ),
+          ))}
+          {ignored}
+        </>
       );
     }
     const has = SIDES.map((i) => sides[i]?.status === "ok");
@@ -525,34 +616,27 @@ export default function DiffTool({ active }: ToolProps) {
     );
   }
 
-  const menuEntry = menu && diff ? diff.entries[menu.entry] : null;
+  const resultHidden = !count && (listed || (onlyDifferences && !showSame));
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <Toolbar>
-        <Button
-          variant="outline"
-          aria-pressed={onlyDifferences}
-          disabled={!diff}
-          onClick={() => chooseOnlyDifferences(!onlyDifferences)}
-          className="aria-pressed:border-hairline-strong aria-pressed:bg-surface-sunken"
-        >
-          <CheckIcon
-            data-icon="inline-start"
-            className={onlyDifferences ? "text-accent-text" : "opacity-25"}
-          />
-          {t.onlyDifferences}
-        </Button>
-        <Rules rules={rules} fields={diff?.fields ?? []} onChange={changeRules} t={t} />
-        <Button
-          variant="ghost"
-          className="ml-auto"
-          disabled={!texts[0] && !texts[1]}
-          onClick={clear}
-        >
-          {t.clear}
-        </Button>
-      </Toolbar>
+      <CompareToolbar
+        view={view}
+        onView={chooseView}
+        onlyDifferences={onlyDifferences}
+        onOnlyDifferences={chooseOnlyDifferences}
+        compared={!!diff}
+        rules={rules}
+        fields={diff?.fields ?? []}
+        onRules={changeRules}
+        actions={actions}
+        mask={mask}
+        onMask={chooseMask}
+        empty={!texts[0] && !texts[1]}
+        onClear={clear}
+        mobile={mobile}
+        t={t}
+      />
 
       <div ref={area} className="flex min-h-0 flex-1 flex-col">
         {/* The file line of both sides, and the header of the result */}
@@ -681,14 +765,41 @@ export default function DiffTool({ active }: ToolProps) {
           )}
 
           {resultShown &&
-            (!count && onlyDifferences && !showSame ? (
+            (resultHidden ? (
               <div className="appear flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
                 <p className="type-heading">{t.noDifferences}</p>
-                <p className="max-w-[52ch] type-small text-ink-muted">{t.sameHint}</p>
-                <Button variant="link" onClick={() => setShowSame(true)}>
-                  {t.showAll}
-                </Button>
+                <p className="max-w-[52ch] type-small text-ink-muted">
+                  {rules.structureOnly ? t.sameStructureHint : t.sameHint}
+                  {diff.ignoredNames.length > 0 &&
+                    ` ${fill(t.ignoredHint, { names: diff.ignoredNames.join(", ") })}`}
+                </p>
+                {!listed && (
+                  <Button variant="link" onClick={() => setShowSame(true)}>
+                    {t.showAll}
+                  </Button>
+                )}
               </div>
+            ) : listed ? (
+              <Changes
+                changes={diff.changes}
+                shown={shown}
+                filter={kind}
+                onFilter={setFilter}
+                ignoredNames={diff.ignoredNames}
+                jump={jumpTo}
+                onShow={showAligned}
+                onMenu={(change, anchor) =>
+                  setMenu({
+                    entry: diff.rows[diff.differences[change]!]!.entry,
+                    anchor,
+                    change,
+                  })
+                }
+                stacked={mobile}
+                dimmed={stale}
+                t={t}
+                lang={lang}
+              />
             ) : (
               <Result
                 diff={diff}
@@ -708,59 +819,19 @@ export default function DiffTool({ active }: ToolProps) {
 
       <StatusBar>{status()}</StatusBar>
 
-      {/* One menu for every row, opened next to the button that asked */}
-      <DropdownMenu
-        open={!!menuEntry}
-        onOpenChange={(next) => {
-          if (!next) setMenu(null);
-        }}
-      >
-        <DropdownMenuContent
-          anchor={menu?.anchor}
-          align="end"
-          className="min-w-55"
-          finalFocus={() => menu?.anchor.closest<HTMLElement>("[data-row]") ?? true}
-        >
-          {menuEntry && (
-            <DropdownMenuGroup>
-              <DropdownMenuItem
-                className="h-8 gap-2 px-2"
-                onClick={() =>
-                  void copyText(jsonPath(menuEntry.path), {
-                    copied: t.copied,
-                    blocked: t.copyBlocked,
-                  })
-                }
-              >
-                <CopyIcon />
-                {t.copyPath}
-              </DropdownMenuItem>
-              {SIDES.map((i) => {
-                const range = i ? menuEntry.b : menuEntry.a;
-                return (
-                  range && (
-                    <DropdownMenuItem
-                      key={i}
-                      className="h-8 gap-2 px-2"
-                      onClick={() => copyValue(range, texts[i])}
-                    >
-                      <CopyIcon />
-                      {i ? t.copyTarget : t.copySource}
-                    </DropdownMenuItem>
-                  )
-                );
-              })}
-              <DropdownMenuItem
-                className="h-8 gap-2 px-2"
-                onClick={() => showInInput([menuEntry.a, menuEntry.b])}
-              >
-                <TextCursorInputIcon />
-                {t.showInInput}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <RowMenu
+        menu={menu}
+        entry={menu && diff ? diff.entries[menu.entry]! : null}
+        stale={stale}
+        ignored={rules.ignored}
+        onClose={() => setMenu(null)}
+        onShowAligned={showAligned}
+        onCopy={copy}
+        onCopyValue={(i, range) => copyValue(range, texts[i])}
+        onShowInInput={showInInput}
+        onToggleIgnored={toggleIgnored}
+        t={t}
+      />
 
       {SIDES.map((i) => (
         <input
