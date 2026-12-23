@@ -1,4 +1,4 @@
-import { BinaryIcon, BracesIcon, ImageIcon, KeyRoundIcon } from "lucide-react";
+import { BinaryIcon, BracesIcon, ImageIcon, KeyRoundIcon, ShapesIcon } from "lucide-react";
 
 import type { ToolDefinition } from "./types";
 
@@ -35,5 +35,13 @@ export const tools: readonly [ToolDefinition, ...ToolDefinition[]] = [
     icon: BinaryIcon,
     name: { en: "Base64 / URL", tr: "Base64 / URL" },
     load: () => import("./base64/Base64Tool"),
+  },
+  {
+    id: "svg",
+    path: "/svg",
+    category: "encoders",
+    icon: ShapesIcon,
+    name: { en: "SVG to Base64", tr: "SVG → Base64" },
+    load: () => import("./svg/SvgTool"),
   },
 ];

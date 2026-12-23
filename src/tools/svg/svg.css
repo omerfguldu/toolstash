@@ -1,0 +1,4 @@
+/* A light checkerboard in both themes, so that dark icons stay visible */
+.svg-preview {
+  background: repeating-conic-gradient(#f0f0f2 0 25%, #ffffff 0 50%) 0 0 / 16px 16px;
+}
