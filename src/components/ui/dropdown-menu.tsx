@@ -172,7 +172,7 @@ function DropdownMenuCheckboxItem({
     >
       {/* A box that is seen while unticked, so the row reads as a choice */}
       <span
-        className="pointer-events-none flex size-4 shrink-0 items-center justify-center rounded-sm border border-hairline-strong bg-surface text-primary-foreground group-data-checked/checkbox-item:border-primary group-data-checked/checkbox-item:bg-primary"
+        className="pointer-events-none flex size-4 shrink-0 items-center justify-center rounded-sm border border-ink-muted bg-surface text-primary-foreground group-data-checked/checkbox-item:border-primary group-data-checked/checkbox-item:bg-primary"
         data-slot="dropdown-menu-checkbox-item-indicator"
       >
         <MenuPrimitive.CheckboxItemIndicator className="flex">
