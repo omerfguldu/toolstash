@@ -1,4 +1,4 @@
-import { ChevronDownIcon, ChevronRightIcon, EllipsisIcon } from "lucide-react";
+import { ChevronRightIcon, EllipsisIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -122,7 +122,6 @@ export function TreeView({ rows, t, lang, onEdit, onCopy }: Props) {
         const id = ids[index]!;
         const container = row.kind === "object" || row.kind === "array";
         const open = !collapsed.has(id);
-        const Caret = open ? ChevronDownIcon : ChevronRightIcon;
         const field = editing?.id === id ? editing.field : null;
         const name = (
           <span className={typeof row.name === "number" ? "text-ink-muted" : "text-syntax-key"}>
@@ -143,7 +142,10 @@ export function TreeView({ rows, t, lang, onEdit, onCopy }: Props) {
                 aria-label={open ? t.collapse : t.expand}
                 className="relative flex size-4 shrink-0 items-center justify-center rounded-sm text-ink-muted max-md:after:absolute max-md:after:-inset-3"
               >
-                <Caret className="size-3.5" strokeWidth={1.5} />
+                <ChevronRightIcon
+                  className={`size-3.5 transition-[rotate] duration-(--duration-fast) ease-out motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
+                  strokeWidth={1.5}
+                />
               </button>
             ) : (
               <span className="size-4 shrink-0" />

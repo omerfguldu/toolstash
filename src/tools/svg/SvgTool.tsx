@@ -11,6 +11,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import { useToolCommands, type Command } from "@/app/commands";
 import { usePreferences } from "@/app/preferences";
+import { CopyButton } from "@/components/CopyButton";
 import { InputEditor, replaceDoc } from "@/components/editor/InputEditor";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorCard } from "@/components/ErrorCard";
@@ -99,8 +100,11 @@ export default function SvgTool({ active }: ToolProps) {
   ];
 
   function copy(value: string | undefined) {
-    if (!value || failure) return void toast.add({ title: t.nothing, type: "warning" });
-    void copyText(value, { copied: t.copied, blocked: t.copyBlocked });
+    if (!value || failure) {
+      toast.add({ title: t.nothing, type: "warning" });
+      return Promise.resolve(false);
+    }
+    return copyText(value, { copied: t.copied, blocked: t.copyBlocked });
   }
 
   const clear = () => replaceInput("", "input.clear");
@@ -188,7 +192,7 @@ export default function SvgTool({ active }: ToolProps) {
         splitKey="svg.split"
         resizeLabel={t.resize}
         input={
-          <Pane title={t.input} className="focus-within:border-hairline-strong">
+          <Pane title={t.input}>
             <div className="relative min-h-0 flex-1">
               <InputEditor
                 viewRef={editor}
@@ -245,16 +249,16 @@ export default function SvgTool({ active }: ToolProps) {
                       <span className="type-caption text-ink-muted tabular-nums">
                         {formatBytes(lang, size(value!))}
                       </span>
-                      <Button
+                      <CopyButton
                         variant="outline"
                         size="sm"
                         className="ml-auto"
-                        onClick={() => copy(value)}
+                        onCopy={() => copy(value)}
                         disabled={!!failure}
                         aria-label={action}
                       >
                         {t.copy}
-                      </Button>
+                      </CopyButton>
                     </div>
                     <p className="line-clamp-3 shrink-0 rounded-md bg-surface-sunken px-2 py-1 type-code break-all text-ink-secondary">
                       {value!.length > SHOWN ? `${value!.slice(0, SHOWN)}…` : value}

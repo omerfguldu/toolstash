@@ -1,5 +1,4 @@
-import { CopyIcon } from "lucide-react";
-
+import { CopyButton } from "@/components/CopyButton";
 import { Segmented, Toolbar as Bar } from "@/components/Toolbar";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,7 +19,7 @@ interface Props {
   indent: Indent;
   onIndent: (indent: Indent) => void;
   canCopy: boolean;
-  onCopy: () => void;
+  onCopy: () => Promise<boolean>;
   onClear: () => void;
   t: JsonStrings;
 }
@@ -60,10 +59,9 @@ export function Toolbar({ mode, onMode, indent, onIndent, canCopy, onCopy, onCle
       </Select>
 
       <div className="ml-auto flex items-center gap-2">
-        <Button variant="outline" onClick={onCopy} disabled={!canCopy}>
-          <CopyIcon data-icon="inline-start" />
+        <CopyButton variant="outline" onCopy={onCopy} disabled={!canCopy}>
           {t.copy}
-        </Button>
+        </CopyButton>
         <Button variant="ghost" onClick={onClear}>
           {t.clear}
         </Button>

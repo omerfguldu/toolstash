@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useToolCommands, type Command } from "@/app/commands";
 import { usePreferences } from "@/app/preferences";
+import { CopyButton } from "@/components/CopyButton";
 import { InputEditor, replaceDoc } from "@/components/editor/InputEditor";
 import { OutputEditor } from "@/components/editor/OutputEditor";
 import { EmptyState } from "@/components/EmptyState";
@@ -99,8 +100,11 @@ export default function JwtTool({ active }: ToolProps) {
   }
 
   function copy(what: "text" | "payload") {
-    if (!good || failure) return void toast.add({ title: t.nothing, type: "warning" });
-    void copyText(good[what], { copied: t.copied, blocked: t.copyBlocked });
+    if (!good || failure) {
+      toast.add({ title: t.nothing, type: "warning" });
+      return Promise.resolve(false);
+    }
+    return copyText(good[what], { copied: t.copied, blocked: t.copyBlocked });
   }
 
   const clear = () => replaceInput("", "input.clear");
@@ -141,10 +145,9 @@ export default function JwtTool({ active }: ToolProps) {
     <div className="flex h-full min-h-0 flex-col">
       <Toolbar>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" onClick={() => copy("text")} disabled={!good || !!failure}>
-            <CopyIcon data-icon="inline-start" />
+          <CopyButton variant="outline" onCopy={() => copy("text")} disabled={!good || !!failure}>
             {t.copy}
-          </Button>
+          </CopyButton>
           <Button variant="ghost" onClick={clear}>
             {t.clear}
           </Button>
@@ -155,7 +158,7 @@ export default function JwtTool({ active }: ToolProps) {
         splitKey="jwt.split"
         resizeLabel={t.resize}
         input={
-          <Pane title={t.input} className="focus-within:border-hairline-strong">
+          <Pane title={t.input}>
             <div className="relative min-h-0 flex-1">
               <InputEditor
                 viewRef={editor}

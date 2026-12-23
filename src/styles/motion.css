@@ -1,0 +1,66 @@
+/* Motion from DESIGN.md. Change a value there first, then here. */
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --duration-slow: 220ms;
+  --duration-panel: 260ms;
+  --enter-rise: 6px;
+  --enter-stagger: 40ms;
+}
+
+/* Something that fades in when it is first drawn */
+.appear {
+  transition: opacity var(--duration-slow) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* A tool's parts (toolbar, work area, status bar) arrive one after another. This also runs when a
+   hidden tool is shown again, because starting styles apply after display: none. */
+.screen > * > * {
+  transition:
+    opacity var(--duration-slow) var(--ease-out),
+    translate var(--duration-slow) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 var(--enter-rise);
+  }
+}
+.screen > * > :nth-child(2) {
+  transition-delay: var(--enter-stagger);
+}
+.screen > * > :nth-child(n + 3) {
+  transition-delay: calc(var(--enter-stagger) * 2);
+}
+
+/* The highlight behind the selected item; SlidingThumb places it */
+.sliding-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+
+  &[data-shown] {
+    opacity: 1;
+  }
+  /* Set after the first placement, so it never slides in from the corner */
+  &[data-slide] {
+    transition:
+      translate var(--duration-slow) var(--ease-drawer),
+      width var(--duration-slow) var(--ease-drawer),
+      height var(--duration-slow) var(--ease-drawer);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen > * > * {
+    transition-property: opacity;
+  }
+  .sliding-thumb[data-slide] {
+    transition: none;
+  }
+}

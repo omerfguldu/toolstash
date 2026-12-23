@@ -138,12 +138,14 @@ export default function JsonTool({ active }: ToolProps) {
   }
 
   async function copy() {
-    if (!hasOutput() || !output) return;
+    if (!hasOutput() || !output) return false;
     try {
       await navigator.clipboard.writeText(output.text);
       notice(t.copied, "success");
+      return true;
     } catch {
       notice(t.copyBlocked);
+      return false;
     }
   }
 
@@ -370,7 +372,7 @@ export default function JsonTool({ active }: ToolProps) {
         indent={indent}
         onIndent={chooseIndent}
         canCopy={canCopy}
-        onCopy={() => void copy()}
+        onCopy={copy}
         onClear={() => {
           replaceInput("", "input.clear");
           focusInput();
@@ -383,7 +385,6 @@ export default function JsonTool({ active }: ToolProps) {
         input={
           <Pane
             title={t.input}
-            className="focus-within:border-hairline-strong"
             actions={
               text &&
               !failure && (

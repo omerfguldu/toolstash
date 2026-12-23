@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export function StatusBar({ children }: { children: ReactNode }) {
   return (
-    <footer className="flex h-7 shrink-0 items-center gap-4 px-4 type-caption whitespace-nowrap text-ink-muted">
+    <footer className="flex h-7 shrink-0 items-center gap-4 border-t px-3 type-caption whitespace-nowrap text-ink-muted">
       {children}
     </footer>
   );

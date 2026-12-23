@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
+import { ToolbarLead } from "@/components/toolbarLead";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,13 +9,13 @@ import { load, save } from "@/lib/storage";
 import { tools } from "@/tools/registry";
 
 import { CommandPalette } from "./CommandPalette";
-import { Header } from "./Header";
+import { PanelLead } from "./PanelLead";
+import { PhoneBar } from "./PhoneBar";
 import { PreferencesProvider, usePreferences } from "./preferences";
 import { navigate, usePath } from "./router";
 import { ToolSidebar } from "./ToolSidebar";
 
 const screens = new Map(tools.map((tool) => [tool.id, lazy(tool.load)]));
-const hasSidebar = tools.length > 1;
 
 export default function App() {
   return (
@@ -39,6 +40,8 @@ function Shell() {
     load("sidebar", true, (v) => typeof v === "boolean"),
   );
   const [paletteOpen, setPaletteOpen] = useState(false);
+
+  const openSearch = () => setPaletteOpen(true);
 
   // A tool stays mounted once opened, so switching tools keeps its content and undo history
   const [visited, setVisited] = useState([tool.id]);
@@ -70,19 +73,25 @@ function Shell() {
         setSidebarOpen(open);
         save("sidebar", open);
       }}
-      className="h-svh min-h-0 flex-col overflow-hidden"
+      className="h-svh min-h-0 overflow-hidden"
     >
-      <Header tool={tool} hasSidebar={hasSidebar} onSearch={() => setPaletteOpen(true)} />
-      <div className="flex min-h-0 flex-1">
-        {hasSidebar && <ToolSidebar current={tool} />}
-        <main className="min-w-0 flex-1">
+      <ToolSidebar current={tool} onSearch={openSearch} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <PhoneBar tool={tool} onSearch={openSearch} />
+        {/* The one raised panel: the tool on screen, from its toolbar to its status bar */}
+        <main className="mx-2 mb-2 min-h-0 flex-1 overflow-hidden rounded-xl border bg-surface shadow-panel md:mt-2 md:ml-0">
           {visited.map((id) => {
             const Screen = screens.get(id)!;
+            const definition = tools.find((t) => t.id === id)!;
             return (
               <div key={id} hidden={id !== tool.id} className="h-full">
-                <Suspense>
-                  <Screen active={id === tool.id} />
-                </Suspense>
+                <ToolbarLead value={<PanelLead tool={definition} onSearch={openSearch} />}>
+                  <Suspense>
+                    <div className="screen h-full">
+                      <Screen active={id === tool.id} />
+                    </div>
+                  </Suspense>
+                </ToolbarLead>
               </div>
             );
           })}

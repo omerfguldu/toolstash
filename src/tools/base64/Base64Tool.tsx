@@ -14,6 +14,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import { useToolCommands, type Command } from "@/app/commands";
 import { usePreferences } from "@/app/preferences";
+import { CopyButton } from "@/components/CopyButton";
 import { InputEditor, replaceDoc } from "@/components/editor/InputEditor";
 import { OutputEditor } from "@/components/editor/OutputEditor";
 import { EmptyState } from "@/components/EmptyState";
@@ -111,8 +112,11 @@ export default function Base64Tool({ active }: ToolProps) {
   }
 
   function copy() {
-    if (!output || failure) return void toast.add({ title: t.nothing, type: "warning" });
-    void copyText(output, { copied: t.copied, blocked: t.copyBlocked });
+    if (!output || failure) {
+      toast.add({ title: t.nothing, type: "warning" });
+      return Promise.resolve(false);
+    }
+    return copyText(output, { copied: t.copied, blocked: t.copyBlocked });
   }
 
   function swap() {
@@ -207,10 +211,9 @@ export default function Base64Tool({ active }: ToolProps) {
             <ArrowRightLeftIcon data-icon="inline-start" />
             {t.swap}
           </Button>
-          <Button variant="outline" onClick={copy} disabled={!output || !!failure}>
-            <CopyIcon data-icon="inline-start" />
+          <CopyButton variant="outline" onCopy={copy} disabled={!output || !!failure}>
             {t.copy}
-          </Button>
+          </CopyButton>
           <Button variant="ghost" onClick={clear}>
             {t.clear}
           </Button>
@@ -221,7 +224,7 @@ export default function Base64Tool({ active }: ToolProps) {
         splitKey="base64.split"
         resizeLabel={t.resize}
         input={
-          <Pane title={t.input} className="focus-within:border-hairline-strong">
+          <Pane title={t.input}>
             <div className="relative min-h-0 flex-1">
               <InputEditor
                 viewRef={editor}

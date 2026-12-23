@@ -2,6 +2,7 @@ import {
   LanguagesIcon,
   MonitorIcon,
   MoonIcon,
+  PanelLeftIcon,
   PinIcon,
   PinOffIcon,
   SunIcon,
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
+import { useSidebar } from "@/components/ui/sidebar";
 import { score } from "@/lib/search";
 import { tools } from "@/tools/registry";
 import type { ToolDefinition } from "@/tools/types";
@@ -88,6 +90,7 @@ function PaletteBody({
   const { lang, setLang, theme, setTheme, pinned, togglePin } = usePreferences();
   const t = shellStrings[lang];
   const { en, tr } = shellStrings;
+  const { toggleSidebar } = useSidebar();
   const own = commandsFor(tool.id);
   const isPinned = pinned.includes(tool.id);
 
@@ -118,6 +121,13 @@ function PaletteBody({
       heading: t.actions,
       items: [
         ...own.filter((c) => c.group === "actions"),
+        {
+          id: "sidebar",
+          label: t.sidebarToggle,
+          keywords: [en.sidebarToggle, tr.sidebarToggle],
+          icon: PanelLeftIcon,
+          run: toggleSidebar,
+        },
         // Pinning matters only once there is more than one tool
         ...(tools.length > 1
           ? [

@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Toolstash-design-system
-description: A calm, precise instrument for developers. Cool neutral surfaces separated by hairlines, one indigo accent used only where the user acts, Geist type with tabular numerals, and a CodeMirror editor that is the visual centre of every screen. Light and dark are equal citizens. Translucent material appears only on floating chrome (header, command palette). Motion is rare and short; anything done by keyboard or while typing never animates.
+description: A calm, precise instrument for developers. Cool neutral surfaces separated by hairlines, one indigo accent used only where the user acts, Geist type with tabular numerals, and a CodeMirror editor that is the visual centre of every screen. Light and dark are equal citizens. The sidebar rests on the canvas and the tool sits beside it on one raised panel. Translucent material appears only on the command palette. Motion is part of the design: state changes travel instead of snapping, in short Apple-like movements, while text being typed or read stays still.
 
 colors:
   # Light theme (default role names). Dark theme tokens carry the `dark-` prefix and mirror the same roles.
@@ -147,7 +147,11 @@ sizes:
   control-sm: 28px
   control-md: 32px
   control-lg: 36px
-  header: 48px
+  brand-row: 48px
+  mobile-bar: 52px
+  mark: 24px
+  panel-gap: 8px
+  settings-width: 240px
   toolbar: 48px
   status-bar: 28px
   sidebar: 220px
@@ -162,6 +166,11 @@ motion:
   duration-fast: 120ms
   duration-base: 160ms
   duration-slow: 220ms
+  duration-panel: 260ms
+  ease-drawer: "cubic-bezier(0.32, 0.72, 0, 1)"
+  press-scale: 0.97
+  enter-rise: 6px
+  enter-stagger: 40ms
 
 components:
   button-primary:
@@ -248,12 +257,36 @@ components:
     typography: "{typography.small}"
     rounded: "{rounded.md}"
     padding: 12px
+  panel:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+  mark:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.sm}"
+    height: "{sizes.mark}"
+    width: "{sizes.mark}"
+  sidebar-search:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.small}"
+    rounded: "{rounded.sm}"
+    height: "{sizes.control-md}"
+    padding: 0 8px
+  settings-popover:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+    rounded: "{rounded.lg}"
+    width: "{sizes.settings-width}"
+    padding: 12px
   status-bar:
-    backgroundColor: "{colors.canvas}"
+    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-muted}"
     typography: "{typography.caption}"
     height: "{sizes.status-bar}"
-    padding: 0 16px
+    padding: 0 12px
   toast:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -316,6 +349,8 @@ Toolstash is a personal developer toolkit. The first tool is the JSON suite: pas
 
 **One memorable thing.** The live two-pane editor is the product. Everything around it stays calm so that the code, the cursor and the error marker carry the colour and the attention. Do not add decorative gradients, illustrations or glow.
 
+**Motion matters.** The owner counts smooth, Apple-like motion as part of the quality of this app, not as decoration added at the end. Nothing should happen all at once: what opens, closes, appears or changes selection shows where it came from. Every new screen and component is designed and built with its motion (see Motion), and a change that snaps into place is unfinished.
+
 **Character:** calm, precise, quick. Hairlines over shadows. Colour is information (accent = "you can act here", red = "this is broken", green = "this is valid"). Light and dark themes are designed together; neither is an inversion of the other.
 
 **Language:** the interface is bilingual, English and Turkish, switchable at any time. Both use sentence case and short verbs ("Format / Biçimlendir", "Minify / Sıkıştır", "Copy / Kopyala", "Clear / Temizle", "Repair / Onar"). No exclamation marks, no emoji, no all-caps labels. Every screen must work in both languages: no hardcoded strings, and layouts must tolerate Turkish being roughly 20-30% longer than English. See Language below for the string table.
@@ -327,8 +362,8 @@ Toolstash is a personal developer toolkit. The first tool is the JSON suite: pas
 Roles, not palettes. Every colour has a job; if you cannot name the job, do not use the colour.
 
 ### Surfaces (light / dark)
-- **Canvas** (`{colors.canvas}` / `{colors.dark-canvas}`): the app floor behind panes, header and status bar.
-- **Surface** (`{colors.surface}` / `{colors.dark-surface}`): panes, editors, popovers, palette.
+- **Canvas** (`{colors.canvas}` / `{colors.dark-canvas}`): the app floor. The sidebar, the phone top bar and the gap around the panel.
+- **Surface** (`{colors.surface}` / `{colors.dark-surface}`): the panel with everything on it (toolbar, panes, editors, status bar), popovers, palette.
 - **Surface raised** (dark only, `{colors.dark-surface-raised}`): menus and palette on dark, one step above panes. In light, raised surfaces are white plus shadow instead.
 - **Surface sunken** (`{colors.surface-sunken}` / `{colors.dark-surface-sunken}`): segmented-control track, inline code chips, hover fill of quiet buttons in light.
 - **Active line** (`{colors.surface-active-line}`): current editor line only.
@@ -380,19 +415,20 @@ Keys, strings, numbers, booleans and null each get one colour; punctuation uses 
 Single screen, no scrolling page. The app shell fills the viewport.
 
 ```
-┌ header 48 ─────────────────────────────────────────────────────┐
-│ sidebar toggle · wordmark · tool name   ⌘K search · EN/TR · theme │
-├ sidebar 220 ─┬─ tool area (one of three screen templates) ───────┤
-│  Pinned      │                                                  │
-│  category    │                                                  │
-│    tool      │                                                  │
-│  category    │                                                  │
-└──────────────┴──────────────────────────────────────────────────┘
+┌ sidebar 220 ──┬───────────────── canvas, 8px around ─────────────────┐
+│ mark · name ▯ │ ┌ panel ───────────────────────────────────────────┐ │
+│ search  Ctrl K│ │ tool name │ controls                    actions  │ │
+│  Pinned       │ │──────────────────────────────────────────────────│ │
+│  category     │ │ tool area (one of three screen templates)        │ │
+│    tool       │ │──────────────────────────────────────────────────│ │
+│ ───────────── │ │ status bar                                       │ │
+│ Settings      │ └──────────────────────────────────────────────────┘ │
+└───────────────┴──────────────────────────────────────────────────────┘
 ```
 
-- **Grid:** 4px base. Page gutters 16px. Panes sit on the canvas with a 8px gap, so the hairline-bordered panes read as two cards, not one slab.
+- **Grid:** 4px base. There is no app header. The panel keeps `{sizes.panel-gap}` of canvas above, below and to its right, and to its left when the sidebar is closed. Inside the panel, parts are separated by hairlines, not by gaps.
 - **Split:** 50/50 by default, user-resizable, persisted. Divider is 1px visible, 8px hit area, `col-resize` cursor. Minimum pane width `{sizes.pane-min}`.
-- **Toolbar:** left-aligned primary controls (segmented Biçimlendir / Sıkıştır, indent select), right-aligned secondary (Kopyala, Temizle). No more than five controls.
+- **Toolbar** (at the top of the panel, hairline below): the tool name (`heading`) and a short vertical hairline, then left-aligned primary controls (segmented Biçimlendir / Sıkıştır, indent select) and right-aligned secondary (Kopyala, Temizle). No more than five controls. When a crowded toolbar (the image converter) has less than 900px and the sidebar is open, the name is left to the sidebar.
 - **Sidebar:** see App shell and navigation below.
 - **Density:** compact product density. Controls are 28 / 32 / 36px; 32 is the default.
 - **Empty state:** centred in the input pane only: one `display` line, one `small` hint, two ghost links (örnek yükle, dosya bırak). The output pane stays empty and quiet.
@@ -401,9 +437,13 @@ Single screen, no scrolling page. The app shell fills the viewport.
 
 Toolstash grows one tool at a time and can hold any kind of tool, so navigation must scale.
 
-- **Sidebar** (`{sizes.sidebar}`, on `canvas`, 1px hairline on its right): tools grouped by category under quiet `small` sentence-case labels in `ink-muted`; a "Pinned / Sabitlenenler" group sits on top and is hidden when nothing is pinned. Items are 32px with a 16px icon; the active item uses `accent-soft` and `accent-text`. It scrolls on its own.
+- **Sidebar** (`{sizes.sidebar}`, on `canvas`, no border of its own): from top to bottom the brand row, the search button, the tool list and Settings. Only the list scrolls.
+- **Brand row** (`{sizes.brand-row}`, 8px from the top): the mark, "Toolstash" in `heading`, and on the right the button that closes the sidebar. The mark is a `{sizes.mark}` square in `ink` holding a T built from three blocks in `surface`.
+- **Search button:** looks like a field (`surface`, hairline, control shadow), reads "Search commands / Komut ara" with a `kbd` hint, and opens the command palette.
+- **Tool list:** tools grouped by category. A category gets its quiet `small` sentence-case label (`ink-muted`) once it holds two tools; until then lone tools share one unlabelled block, set off by a hairline when it follows a labelled group. A "Pinned / Sabitlenenler" group sits on top and is hidden when nothing is pinned. Items are 32px with a 16px icon; the active item uses `accent-soft` and `accent-text`.
+- **Settings** (hairline above): one ghost button, "Settings / Ayarlar". It opens a popover above itself (`{sizes.settings-width}`, level 2, `lg` radius) with two captioned segmented controls: language (EN, TR) and theme (Light, Dark, System). Later preferences go here too.
 - **Pinning:** hovering or keyboard-focusing an item shows a small pin button; the palette has "Pin this tool / Unpin this tool". On touch screens, where there is no hover, the pin button is always shown in the sidebar overlay. Pins are persisted.
-- It appears only when there are **two or more tools**. It collapses completely (no icon rail) with `⌘B` / `Ctrl+B` or the header toggle; the choice is persisted. Toggling is instant.
+- It collapses completely (no icon rail) with `⌘B` / `Ctrl+B`, the button in the brand row or the palette; the choice is persisted. While it is closed, the toolbar starts with two icon buttons, open sidebar and search, so both stay one click away. Opening and closing slides (see Motion).
 - **Categories** start as: Formatters / Biçimleyiciler, Converters / Dönüştürücüler, Encoders / Kodlayıcılar, Downloaders / İndiriciler, Other / Diğer. Empty categories are not shown.
 - **Command palette** lists every tool and is the fastest way to switch. It never depends on the sidebar being open.
 - Each tool has its own address (`/json`, `/base64`). The app opens the last used tool; there is no home page.
@@ -411,6 +451,8 @@ Toolstash grows one tool at a time and can hold any kind of tool, so navigation 
 ### Screen templates
 
 Every tool uses one of three templates inside the tool area. A new template is added here before it is built.
+
+Every template lives inside the panel and starts with the toolbar, which carries the tool's name.
 
 | Template | For | Structure | States |
 |---|---|---|---|
@@ -422,11 +464,12 @@ Shared rules: at most one filled primary button per view (in B and C it is the m
 
 **Image converter** (the first File convert screen, `/image`; later converters follow it).
 
-- **Toolbar:** segmented target format (PNG, JPEG, WebP), labelled selects for quality (95, 80, 70, 60; hidden when every target is PNG) and max width (original, 2560, 1920, 1280, 640). On the right, ghost "Clear" and the one filled button "Convert". Below 768px the labelled selects wrap to their own line and controls are 40px.
-- **Drop zone** (empty): fills the work area, `surface` with a hairline and `lg` radius: a `display` line, a `small` line with the accepted formats and "files never leave your browser", and a "Choose files" link (`accent-text`, underlined). While files are dragged over the page the border is `accent-text`, the fill `accent-soft`, the text `ink-secondary` and the line reads "Release to add". The list takes the same treatment.
+- **Toolbar** (a crowded one, see Layout): segmented target format (PNG, JPEG, WebP), labelled selects for quality (95, 80, 70, 60; hidden when every target is PNG) and max width (original, 2560, 1920, 1280, 640). On the right, ghost "Clear" and the one filled button "Convert". Below 768px the labelled selects wrap to their own line and controls are 40px.
+- **Drop zone** (empty): fills the work area: a `display` line, a `small` line with the accepted formats and "files never leave your browser", and a "Choose files" link (`accent-text`, underlined). While files are dragged over the page an `accent-text` border appears 8px inside the panel with an `accent-soft` fill, the text turns `ink-secondary` and the line reads "Release to add". The list fills with `accent-soft` and takes the same border at its edge.
 - **File list:** column headers, rows at least 64px: 48px thumbnail (`sm` radius on `surface-sunken`), name and pixel size, old size, new size, change (`warning` when the file grew), per-file format select, status, actions. When the list is narrower than 920px the rows become cards.
 - **Status:** "Queued" and "Cancelled" as quiet text, "Converting" with a 4px progress bar (`ink-secondary` on `surface-sunken`, `xs` radius), "Done" as the valid badge, "Not read" or "Not converted" on `error-soft`. A failed row explains itself below in an inline error card with "Choose again".
 - **Action bar** (48px, at the foot of the list): file count, converted and failed counts, total saving, overall progress while working; "Add files", then "Cancel all" while working or "Download all" otherwise. Downloads are one file at a time, not a zip.
+- **Motion:** rows enter one after another, the progress bar fills smoothly, and a badge, button or error that appears in a row fades in.
 - **Behaviour:** a changed setting puts finished rows back in the queue, so a shown size always matches the settings. JPEG fills transparency with white. A GIF keeps its first frame only, and the row says so.
 
 ## Elevation & Materials
@@ -435,14 +478,16 @@ Hairlines first. Shadow is reserved for things that float.
 
 | Level | Treatment | Use |
 |---|---|---|
-| 0 | Flat | Canvas, status bar |
-| 1 | 1px hairline, no shadow | Panes, inputs, cards |
+| 0 | Flat | Canvas, sidebar |
+| 1 | 1px hairline, no shadow | Inputs, cards |
+| Control | Hairline + `0 1px 2px rgba(16,16,24,0.06)` | Sidebar search, selected segment of a segmented control |
+| Panel | Hairline + `0 1px 2px rgba(16,16,24,0.06), 0 4px 16px rgba(16,16,24,0.06)` | The tool panel |
 | 2 | Hairline + `0 8px 24px rgba(16,16,24,0.10), 0 1px 2px rgba(16,16,24,0.06)` | Menus, popovers, toasts |
 | 3 | Hairline + `0 24px 64px rgba(16,16,24,0.18)` | Command palette, dialogs |
 
 In dark mode shadows deepen (about 2x opacity) and every floating surface gets a `1px` inner highlight at `rgba(255,255,255,0.04)`.
 
-**Material (translucency).** Only the header and the command palette are translucent: the header is `canvas` or `surface` at 72% alpha; the palette is `surface` at 88% alpha in light (it sits over a scrim, and less than that reads as grey) and `dark-surface-raised` at 72% in dark. Both use `backdrop-filter: blur(16px) saturate(160%)`, plus a hairline. Never stack one translucent surface on another. When `prefers-reduced-transparency: reduce`, the surface becomes solid and the blur is dropped. When `prefers-contrast: more`, borders switch to `hairline-strong`.
+**Material (translucency).** Only the command palette is translucent: it is `surface` at 88% alpha in light (it sits over a scrim, and less than that reads as grey) and `dark-surface-raised` at 72% in dark. It uses `backdrop-filter: blur(16px) saturate(160%)`, plus a hairline. Never stack one translucent surface on another. When `prefers-reduced-transparency: reduce`, the surface becomes solid and the blur is dropped. When `prefers-contrast: more`, borders switch to `hairline-strong`.
 
 Do not animate blur radius. Panes, editors and anything holding code are always opaque.
 
@@ -455,7 +500,7 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 | `xs` | 4 | kbd keys, small chips, editor selection |
 | `sm` | 6 | buttons, inputs, icon buttons, segmented inner |
 | `md` | 8 | segmented track, menu items, error card |
-| `lg` | 12 | panes, toasts |
+| `lg` | 12 | the tool panel, settings popover, toasts |
 | `xl` | 16 | command palette, dialogs |
 | `pill` | 9999 | status badges only |
 
@@ -465,7 +510,7 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 **Cursor.** Anything that acts on click shows the hand pointer: buttons, toggles, selects, menu and palette rows, disclosure summaries. Disabled controls keep the arrow, text fields the I-beam, the split divider `col-resize`.
 
-**Incoming content.** A paste outside any field, and a file dropped anywhere on a tool (header and status bar included), go to that tool. A drop never makes the browser open the file.
+**Incoming content.** A paste outside any field, and a file dropped anywhere on a tool (sidebar and status bar included), go to that tool. A drop never makes the browser open the file.
 
 **Keyboard hints.** `kbd` keys sit on `surface` with a hairline. The modifier follows the platform: `⌘` on macOS, `Ctrl` on Windows and Linux.
 
@@ -477,7 +522,7 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 **Segmented control** (Biçimlendir | Sıkıştır): sunken track, selected segment is a raised `surface` chip with hairline. Switching is instant, no sliding indicator.
 
-**Panes.** Header (36px) shows a sentence-case label ("Girdi", "Çıktı") in `ink-muted`, with the view switcher on the output side ("Metin" / "Ağaç" / "Tablo" / "TypeScript" as a quiet menu). Pane body is the editor.
+**Panes.** A pane is a part of the panel, without border or radius of its own; a hairline divides two panes. Header (36px, hairline below) shows a sentence-case label ("Girdi", "Çıktı") in `ink-muted`, with the view switcher on the output side ("Metin" / "Ağaç" / "Tablo" / "TypeScript" as a quiet menu). Pane body is the editor. While focus is in a pane, its label turns `ink`.
 
 **Error card** (inside input pane, anchored bottom): `error-soft` background, 1px `hairline` border, `md` radius. Content: one line "Satır 3, sütun 29" in `body-strong`, one line of plain-language cause in `small`, and the filled **Onar** button on the right. The editor shows a wavy error underline at the exact position and a marker in the gutter. While an error is shown the output pane keeps the last valid output at 50% opacity.
 
@@ -487,13 +532,13 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 **Repair.** Onar runs the repair, replaces the input, and shows a toast "Onarıldı" with a ghost **Geri al** action. Cmd/Ctrl+Z also undoes. Repair never happens silently.
 
-**Status bar** (28px): left, a `badge-valid` ("Geçerli JSON") or error summary; then size before and after, key count and depth as plain `caption` items separated by space (no dots, no arrows). Right: encoding. Numbers use tabular figures. Below 640px depth, encoding and the large-input note are hidden so the bar stays on one line.
+**Status bar** (28px, at the foot of the panel, hairline above): left, a `badge-valid` ("Geçerli JSON") or error summary; then size before and after, key count and depth as plain `caption` items separated by space (no dots, no arrows). Right: encoding. Numbers use tabular figures. Below 640px depth, encoding and the large-input note are hidden so the bar stays on one line.
 
 **Command palette** (`⌘K` on macOS, `Ctrl+K` elsewhere): in dark it sits on `dark-surface-raised` so it separates from the panes. 640px wide, `xl` radius, level 3, translucent material, 14vh from the top. Search field on top (`palette-input`), results grouped with a quiet `small` group label: Görünüm, Dönüştür, Eylemler, Araçlar, Tema. Rows are 40px; the active row uses `accent-soft` background and `accent-text`. Each row may end with a `kbd` hint. Opens and closes instantly (see Motion). Below 768px the keyboard-hint footer and the "Enter" badge on the active row are hidden.
 
 **Toast:** bottom-centre, level 2, `lg` radius, one line plus optional ghost action. Auto-dismiss 4s, pause on hover.
 
-**Tree and table views** (secondary, from the palette): same pane chrome, same type tokens. Tree rows are 28px with a 20px indent step and a caret that rotates instantly. An array of objects shows one column per key; a single object shows a two-column key / value table; table headers are `small` in `ink-muted`, sticky, with hairline row separators and tabular figures. No zebra striping.
+**Tree and table views** (secondary, from the palette): same pane chrome, same type tokens. Tree rows are 28px with a 20px indent step and a caret that turns a quarter as the row opens. An array of objects shows one column per key; a single object shows a two-column key / value table; table headers are `small` in `ink-muted`, sticky, with hairline row separators and tabular figures. No zebra striping.
 
 **TypeScript view** (fourth option in the output view menu): read-only code with line numbers and the editor's syntax colours. `export interface`, root `Root`, nested interfaces named from the key in PascalCase, array items in the singular. A key missing from some items is optional, mixed values are a union, `null` stays `null`, an empty array is `unknown[]`, keys that are not identifiers are quoted. Indentation follows the indent select; choosing Biçimlendir or Sıkıştır returns to Metin. Download saves `toolstash.ts`.
 
@@ -515,7 +560,7 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 ## Language
 
-English and Turkish ship together. The default follows the browser language (Turkish if it starts with `tr`, otherwise English) and the choice is persisted. The switcher is a two-segment control in the header ("EN" / "TR", `caption` type, the one place a short uppercase code is allowed because it is an abbreviation, not a label) and is also a palette group (Dil / Language). Switching is instant and keeps the editor content and cursor.
+English and Turkish ship together. The default follows the browser language (Turkish if it starts with `tr`, otherwise English) and the choice is persisted. The switcher is a two-segment control in Settings ("EN" / "TR", `caption` type, the one place a short uppercase code is allowed because it is an abbreviation, not a label) and is also a palette group (Dil / Language). Switching is instant and keeps the editor content and cursor.
 
 Rules: all strings come from one dictionary keyed by role; numbers and sizes are locale-formatted (`1.2 KB` vs `1,2 KB`); error text from the parser is shown in the active language with the original engine message available in a quiet "details" disclosure; controls size to their content within min-widths so Turkish labels never truncate; design prompts must show the requested language and may be asked to show both.
 
@@ -537,6 +582,7 @@ Rules: all strings come from one dictionary keyed by role; numbers and sizes are
 | Palette commands | Generate TypeScript types, Sort keys A to Z, Query with JSONPath, Open file, Download | TypeScript tipleri üret, Anahtarları A'dan Z'ye sırala, JSONPath ile sorgula, Dosya aç, İndir |
 | Status items | Size 1.2 KB, Minified 0.8 KB, 124 keys, Depth 5 | Boyut 1,2 KB, Sıkışık 0,8 KB, 124 anahtar, Derinlik 5 |
 | Theme | Light, Dark, System | Açık, Koyu, Sistem |
+| Settings | Settings, Language, Theme | Ayarlar, Dil, Tema |
 | Query bar | Query, 1 match, {n} matches, No matches, This path is not valid, Close query | Sorgu, 1 eşleşme, {n} eşleşme, Eşleşme yok, Bu yol geçerli değil, Sorguyu kapat |
 | Editing | Format input, Find and replace, Mask sensitive values, Edit value, Rename key, Add inside, Duplicate, Mask value, Copy value, Copy path, Delete | Girdiyi biçimlendir, Bul ve değiştir, Hassas değerleri maskele, Değeri düzenle, Anahtarı yeniden adlandır, İçine ekle, Çoğalt, Değeri maskele, Değeri kopyala, Yolu kopyala, Sil |
 | Image converter | Target format, Quality, Max width, Original, Convert, Drop images here, Release to add, Choose files, Queued, Converting, Done, Not read, Download all, Add files, Cancel all | Hedef biçim, Kalite, En büyük genişlik, Orijinal, Dönüştür, Görselleri buraya bırak, Eklemek için bırak, Dosya seç, Kuyrukta, Dönüştürülüyor, Bitti, Okunamadı, Tümünü indir, Dosya ekle, Tümünü iptal et |
@@ -546,20 +592,31 @@ Rules: all strings come from one dictionary keyed by role; numbers and sizes are
 
 ## Motion
 
-Motion is rare, short and explains something. Every rule below ships together with reduced-motion handling.
+Motion is a requirement of this design, not an extra. It is soft, short and never tiring: it shows where something came from and where it went, so nothing snaps into place. A new screen or component is not finished until its motion is defined here and built.
 
-**Never animate:** opening or closing the command palette, any keyboard-initiated action, typing, the formatted output appearing, the output pane updating, segmented-control switching, theme switching (it is instant), tree caret rotation.
+**Stays still:** the text being typed, the code being read and the output as it updates, the panel divider while dragged (it follows the pointer 1:1), and theme colours (the switch itself is instant).
 
-**Allowed:**
 | Element | Motion | Duration | Curve |
 |---|---|---|---|
-| Hover / press (colour, background) | named properties only, never `transition: all` | `fast` 120ms | `ease` |
-| Menus and popovers (select, view menu) | opacity + `scale(0.96 -> 1)`, origin at the trigger | `base` 160ms | `ease-out` |
+| Hover (colour, background) | named properties only, never `transition: all` | `fast` 120ms | `ease` |
+| Button press | shrinks to `press-scale` | `fast` 120ms | `ease-out` |
+| Sidebar open / close | slides out to the left while the tool area widens with it; also from the keyboard | `panel` 260ms | `ease-drawer` |
+| Selected tool in the sidebar | one highlight slides from the old item to the new | `slow` 220ms | `ease-drawer` |
+| Segmented controls | the selected background slides and resizes | `slow` 220ms | `ease-drawer` |
+| Opening a tool, first load | toolbar, work area and status bar fade in and rise `enter-rise`, `enter-stagger` apart; leaving is instant | `slow` 220ms | `ease-out` |
+| Sidebar and phone top bar, first load | fade in | `slow` 220ms | `ease-out` |
+| Toolbar buttons while the sidebar is closed | make room and fade in with the sidebar closing | `panel` 260ms | `ease-drawer` |
+| Tool name | fades in when the tool changes | `slow` 220ms | `ease-out` |
+| Command palette and scrim | fade, the palette also `scale(0.98 -> 1)`; closing is the reverse, faster | 160ms in, `fast` 120ms out | `ease-out` |
+| Menus and popovers (select, view menu, settings) | opacity + `scale(0.96 -> 1)`, origin at the trigger | `base` 160ms | `ease-out` |
+| Copy button | the copy icon turns into a check for 1.5s after a successful copy | `base` 160ms | `ease-out` |
+| Tree caret | turns 90 degrees | `fast` 120ms | `ease-out` |
+| File rows | enter one after another, `enter-stagger` apart (at most five steps) | `slow` 220ms | `ease-out` |
+| Progress bar | the fill grows smoothly | 240ms | `ease-out` |
 | Toast | slide 8px + fade; exits the way it entered | `slow` 220ms | `ease-out` |
 | Error card | fade + 4px rise | `base` 160ms | `ease-out` |
-| Panel divider drag | none, follows the pointer 1:1 | | |
 
-**Rules:** transitions, not keyframes, for anything that can fire twice in a second. Only `transform` and `opacity` move. Never `scale(0)`. UI stays under 300ms. Hover effects only under `@media (hover: hover) and (pointer: fine)`. With `prefers-reduced-motion: reduce`, keep opacity changes and drop translation and scale.
+**Rules:** transitions, not keyframes, for anything that can fire twice in a second. Move with `transform`, `translate`, `scale` and `opacity`; the only layout properties allowed to move are the sidebar's width (with the panel's margin beside it), the room for the toolbar's sidebar buttons, the size of a sliding highlight and a progress fill. Never `scale(0)`. UI stays under 300ms. Never delay input: focus and typing work while something is still arriving. Hover effects only under `@media (hover: hover) and (pointer: fine)`. With `prefers-reduced-motion: reduce`, keep the fades and drop sliding, rising and scaling.
 
 ## Editor (CodeMirror 6)
 
@@ -582,15 +639,15 @@ Desktop-first tool; mobile is supported, not optimised.
 | Wide | >= 1280 | Default layout |
 | Desktop | 1024-1279 | Sidebar stays, can be collapsed; toolbar unchanged |
 | Tablet | 768-1023 | Panes stack: input on top, output below, 50/50 height |
-| Mobile | < 768 | Sidebar hidden, opened as an overlay from the header toggle; toolbar wraps; panes stacked; palette full-width with 16px margin, no keyboard hints; below 480px a long tool name in the header wraps to two lines (13px) and is never cut off |
+| Mobile | < 768 | A top bar (`{sizes.mobile-bar}`, on `canvas`) holds the sidebar button, the tool name and search; the sidebar opens over the page as a drawer with the same contents; the panel keeps 8px at the sides and bottom; toolbar wraps; panes stacked; palette full-width with 16px margin, no keyboard hints; below 480px a long tool name wraps to two lines (13px) and is never cut off |
 
 Touch: below 768px interactive targets are at least 40px.
 
 - Buttons, selects, menu items and sidebar rows are 40px tall (icon buttons 40×40). Segmented controls are a 40px track with 36px segments that take the whole 40px.
 - Pane headers and the query bar are 44px, tree rows 40px. The find panel's fields and buttons are 40px; the panel stops at 168px and scrolls, so the text being searched stays in view.
 - Where the drawing stays small (tree caret, pin) only the touch area grows.
-- The split handle is the exception: it is only dragged and keeps a 20px touch area, because a larger one swallows taps on the buttons beside it.
-- The header's three-way theme control becomes one icon button that opens a menu (Light, Dark, System).
+- The split handle is the exception: it is only dragged and keeps a 20px touch area (stacked panes leave a 12px band around its line), because a larger one swallows taps on the buttons beside it.
+- Settings keeps the same button and popover, inside the drawer.
 - Inside the code editor's text and gutter (fold carets) targets follow the line height.
 
 ## Accessibility
@@ -617,7 +674,8 @@ Touch: below 768px interactive targets are at least 40px.
 - Don't use gradients, glows, illustrations or decorative blur.
 - Don't apply one radius or one shadow to everything.
 - Don't use the accent as text colour at body size, or for more than one filled button.
-- Don't animate the palette, typing, output, or anything driven by keyboard.
+- Don't animate typing, updating output or the code being read.
+- Don't let a surface appear, disappear or change selection in one frame; give it its motion from the table.
 - Don't put a translucent surface on another translucent surface, and never make code areas translucent.
 - Don't use a mono face outside the editor.
 - Don't write copy in a cheerful voice: no exclamation marks, no emoji.
@@ -636,6 +694,6 @@ Touch: below 768px interactive targets are at least 40px.
 - Accent hue and exact greys are a starting point; tune them on the first rendered screens, then freeze.
 - Text and syntax colours were checked by calculation after the first component sheet; re-measure when any colour changes.
 - Tree and table views are specified only at the chrome level.
-- Settings and loading skeletons are not designed yet.
+- Loading skeletons are not designed yet.
 - Template C is described but not yet designed on screen.
 - This file has not been run through the `design.md` linter; dark tokens use a `dark-` prefix in the single `colors` map and the `sizes` and `motion` blocks are project extensions to the base format.

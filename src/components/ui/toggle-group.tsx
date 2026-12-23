@@ -6,6 +6,7 @@ import { type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 import * as React from "react";
 
+import { SlidingThumb } from "@/components/SlidingThumb";
 import { toggleVariants } from "@/components/ui/toggle";
 
 const ToggleGroupContext = React.createContext<
@@ -42,11 +43,17 @@ function ToggleGroup({
       data-orientation={orientation}
       style={{ "--gap": spacing } as React.CSSProperties}
       className={cn(
-        "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-vertical:flex-col data-vertical:items-stretch",
+        "group/toggle-group relative flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-vertical:flex-col data-vertical:items-stretch",
         className,
       )}
       {...props}
     >
+      {variant === "segmented" && (
+        <SlidingThumb
+          selector=":scope > [aria-pressed=true]"
+          className="rounded-md bg-surface shadow-[0_0_0_1px_var(--hairline),var(--elevation-control)]"
+        />
+      )}
       <ToggleGroupContext.Provider value={{ variant, size, spacing, orientation }}>
         {children}
       </ToggleGroupContext.Provider>

@@ -149,13 +149,11 @@ export default function ImageTool({ active }: ToolProps) {
         })
       : "";
 
-  const overStyle = over ? "border-accent-text bg-accent-soft" : "bg-surface";
-
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <Toolbar>
+      <Toolbar dense>
         <Segmented label={t.target} value={format} onChange={chooseFormat} options={FORMATS} />
-        <div className="flex flex-wrap items-center gap-2 max-md:w-full">
+        <div className="flex flex-wrap items-center gap-2 max-md:order-last max-md:w-full">
           {lossy && (
             <span className="flex items-center gap-2 type-small whitespace-nowrap text-ink-secondary">
               {t.quality}
@@ -194,11 +192,11 @@ export default function ImageTool({ active }: ToolProps) {
         </div>
       </Toolbar>
 
-      <div className="flex min-h-0 flex-1 flex-col px-2 pb-2 md:px-4 md:pb-4">
+      <div className="flex min-h-0 flex-1 flex-col">
         {!items.length ? (
           <section
             aria-label={t.dropHere}
-            className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-xl border px-6 py-12 text-center ${overStyle} ${over ? "text-ink-secondary" : "text-ink-muted"}`}
+            className={`m-2 flex min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-lg border px-6 py-12 text-center transition-colors duration-[120ms] ${over ? "border-accent-text bg-accent-soft text-ink-secondary" : "border-transparent text-ink-muted"}`}
           >
             <h2 className="type-display text-balance text-ink">{over ? t.dropNow : t.dropHere}</h2>
             <p className="flex flex-wrap justify-center gap-x-1 type-small">
@@ -216,7 +214,7 @@ export default function ImageTool({ active }: ToolProps) {
         ) : (
           <section
             aria-label={t.files}
-            className={`img-list flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border ${overStyle}`}
+            className={`img-list flex min-h-0 flex-1 flex-col overflow-hidden transition-colors duration-[120ms] ${over ? "bg-accent-soft ring-1 ring-accent-text ring-inset" : ""}`}
           >
             <div
               aria-hidden="true"

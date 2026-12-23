@@ -1,6 +1,7 @@
 export const shellStrings = {
   en: {
     search: "Search commands",
+    settings: "Settings",
     noCommands: "No commands found",
     language: "Language",
     theme: "Theme",
@@ -28,6 +29,7 @@ export const shellStrings = {
   },
   tr: {
     search: "Komut ara",
+    settings: "Ayarlar",
     noCommands: "Komut bulunamadı",
     language: "Dil",
     theme: "Tema",
