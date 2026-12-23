@@ -161,6 +161,8 @@ sizes:
   palette-row: 40px
   compare-gutter: 28px
   compare-inputs: 240px
+  merge-list: 56%
+  merge-path: 184px
 
 motion:
   ease-out: "cubic-bezier(0.23, 1, 0.32, 1)"
@@ -310,6 +312,16 @@ components:
   sidebar-item-active:
     backgroundColor: "{colors.accent-soft}"
     textColor: "{colors.accent-text}"
+  choice-cell:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.code}"
+    rounded: "{rounded.sm}"
+    height: "{sizes.control-md}"
+    padding: 0 8px
+  choice-cell-selected:
+    backgroundColor: "{colors.accent-soft}"
+    textColor: "{colors.ink}"
   drop-zone:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink-muted}"
@@ -461,7 +473,7 @@ Every template lives inside the panel and starts with the toolbar, which carries
 | **A. Two-pane** | text in, text out (JSON, Base64) | toolbar, input pane, output pane, status bar | empty, valid, error, large input |
 | **B. File convert** | files in, files out (image, document converters) | drop zone, then a file list with per-file format, progress and download; action bar with the primary button | empty, queued, converting, done, partial error |
 | **C. Request and result** | a URL or short form in, a result out (downloaders, lookups) | centred column up to `{sizes.content-max}`: one labelled field with the primary button, result card below | idle, loading, result, error |
-| **D. Compare** | two documents in, their differences out (JSON compare) | two input panes above one aligned result, status bar | empty, one side filled, identical, different, one side invalid, large input |
+| **D. Compare** | two documents in, their differences out (JSON compare) | two input panes above one aligned result, status bar | empty, one side filled, identical, different, one side invalid, merging, large input |
 
 Shared rules: at most one filled primary button per view (in B and C it is the main action, "Convert / Dönüştür" or "Get / Getir"); errors state what happened and what to do next; long work shows real progress and can be cancelled; files and pasted content stay in the browser unless the tool says, on screen, that it sends them to a server.
 
@@ -488,17 +500,25 @@ Shared rules: at most one filled primary button per view (in B and C it is the m
 - **Text on tinted rows:** line numbers, notes, punctuation and `null` step up to `ink-secondary`, and marked characters take `ink`. Without this, contrast falls under 4.5:1.
 - **Unchanged runs** keep three lines of context and fold into one row, "{n} unchanged lines / {n} değişmeyen satır", which opens on click. Once fields can be ignored, a fold that hides some says so ("{n} hidden lines, {m} ignored / {n} satır gizli, {m} yok sayılan"): an ignored difference is not "unchanged". "Only differences / Yalnız farklar" folds or shows them all. With no differences at all, the result says so and offers "Show everything".
 - **Moving between differences:** previous and next buttons with a "3 / 12" count, and `Shift+F8` / `F8`. A row's "more" button (hover and focus; on touch on the first row of each difference) offers Copy path, Copy source value, Copy target value, Show in input and Ignore this field. Arrow keys move between rows, Enter opens the menu.
-- **Toolbar:** segmented Aligned | List, the "Only differences" toggle and a "Rules / Kurallar" popover on the left; a Copy menu and Clear on the right. The toggle is a secondary button with a check; pressed, it takes `surface-sunken` and `hairline-strong`.
-- **Rules popover** (300px, remembered): Ignore order, Keys A to Z, Match items by, Ignored fields (removable chips), Structure only (keys and types, not values: finds missing translations), Treat null as missing. Checkboxes are 16px, `xs` radius, `primary` when ticked.
+- **Toolbar:** segmented Aligned | List | Merge, the "Only differences" toggle and a "Rules / Kurallar" popover on the left; a Copy menu and Clear on the right. The toggle is a secondary button with a check; pressed, it takes `surface-sunken` and `hairline-strong`.
+- **Rules popover** (300px, remembered): Ignore order, Keys A to Z, Match items by, Ignored fields (removable chips), Structure only (keys and types, not values: finds missing translations), Treat null as missing, and under a hairline the rules about values: Ignore case, Ignore extra spaces, Number tolerance (a 96px field; empty means exact, a comma works as the decimal point, anything that is not a number is marked and not applied). Checkboxes are 16px, `xs` radius, `primary` when ticked.
+- **Value rules:** case and spaces concern strings, never keys: "extra spaces" are the ones at the ends and runs of more than one. Tolerance is an absolute difference, worked out in decimals, never in floating point. A value let through this way keeps both spellings and is not marked; with no differences left the result says that such rules are on.
+- **Applying a patch:** when the target is a JSON Patch (RFC 6902) and the source is not, the result area says so and how many operations it holds, with the filled "Apply to source / Kaynağa uygula" and the link "Compare as it is / Olduğu gibi karşılaştır". Applying puts the patched document in the target, offers Undo and compares. An operation that cannot be applied is named with its number and reason, and nothing changes.
 - **Ignored fields** are member names, wherever they occur, added in Rules or from a row's menu ("Ignore this field / Bu alanı yok say", and back with "Compare this field again / Bu alanı yine karşılaştır"). Where the two sides differ, both values stay in the view in `ink-muted` with the note "ignored / yok sayıldı", without tint or sign, and they fold like unchanged lines. An ignored field never identifies an array item.
 - **Structure only** compares keys and kinds of value; identity fields still tell items apart. **Treat null as missing** makes a `null` member equal to an absent one; `null` against a value is still a change.
 - **List view:** one row per difference (path, kind, source value, target value), filtered by kind with a segmented control that shows each count and only the kinds that occur. A path names array items by their identity field (`users[id=1].name`); values are compact JSON, cut at 200 characters, and a changed type is named after each. The path, or `Enter`, shows the difference in the aligned view; the row's "more" menu adds "Show in aligned view / Hizalı görünümde göster". Previous and next step through the filtered rows, and "Only differences" is off here. Ignored fields are named under the list, not listed. Over 500 rows each takes one line. On a phone a row is stacked: path and kind, then the two values with their side names.
 - **Copy menu** (240px): Markdown report (with "Mask values"), JSON Patch (RFC 6902, with `move` for moved items, also as a download), Source sorted, Target sorted. A sorted copy orders keys A to Z, plain arrays by value and object arrays by the match field; the inputs stay as they are. A masked report names items by position, so no identity value leaks. "Mask values" is a checkbox row under the report, and ticking it keeps the menu open.
-- **Narrow toolbar:** under 620px of toolbar, Copy and Clear keep only their icons; under 340px "Only differences" becomes a filter icon. Their names stay for screen readers and as tooltips. In a narrow column a row's note drops under its line instead of squeezing the code.
+- **Narrow toolbar:** under 620px of toolbar, Copy and Clear keep only their icons; "Only differences" becomes a filter icon under 545px (400px on a phone, where the toolbar holds less). Their names stay for screen readers and as tooltips. In a narrow column a row's note drops under its line instead of squeezing the code.
 - **Status bar:** when nothing differs, a `badge-valid` "No differences / Fark yok"; otherwise the counts of added, removed, changed and moved, each with its sign. A changed type is part of "changed" and is written so: "3 changed (1 by type) / 3 değişti (1 tanesi tip)". Ignored fields are counted too, so a hidden difference is never silent.
 - **Phone** (below 768px): inputs and result take turns. The inputs are stacked, each with its own file line, the swap button between them and "Show result" at the foot. The result is one column with both line numbers, removed lines above added ones, and notes under their line. The status bar keeps sign and number only. When the Copy menu exists, Rules, Copy and Clear gather into one "more" menu, so the toolbar stays one row.
 - **From the JSON tool:** the palette command "Send to compare / Karşılaştırmaya gönder" opens the comparison and fills the empty side; with both full it replaces the target and offers Undo.
-- **Later:** choosing a side per difference to build a merged document, applying a pasted patch, and number tolerance and case or whitespace options in Rules.
+- **Merge view** (third in the segmented control, "Merge / Birleştir"): builds one document from the two, and changes neither input. Each difference takes a side, the source until chosen otherwise. Ignored fields, and values the rules count as equal, are not choices and keep what the source has. Left, the differences (`{sizes.merge-list}`); right, the merged document. "Only differences" is off here, previous and next step through the differences, and the Copy menu leads with "Copy merged document" and "Download merged document".
+- **Difference list:** a header with "{n} of {m} from target", "Take all from target / Tümünü hedeften al" and "Reset / Sıfırla" (both offer Undo); columns Path (`{sizes.merge-path}`), Source, Target. A row: sign, path in `code` (wraps, never cut), kind in `caption`, two choice cells and the "more" menu of the list view. A side that does not have the value reads "Not present / Yok"; a moved item shows its index on each side.
+- **Choice cell** (32px, 40px on a phone, `sm` radius, hairline): a 16px box and the value on one line, cut with an ellipsis; a changed type is named at the end. Chosen: `accent-soft`, 1px `primary` border, ticked box, value in its syntax colour. Not chosen: value in `ink-muted`, box with an `ink-muted` border (`hairline-strong` is too faint to be found). The two cells of a row are a radio group.
+- **Merged document:** a header with its size and the icon buttons Copy, Download and Expand / Collapse; read-only JSON with line numbers, in the order of the comparison. Lines taken from the target carry the difference's tint and sign, and the first of them says "from target / hedeften". Where something was taken out, one line says how many lines went. A copy or download has none of these marks and keeps every value as written.
+- **Choosing** glides the document to that place and rings the line; so does moving to another row. Keyboard: arrows up and down between differences, left for the source, right for the target, `Space` switches, `Enter` opens the row menu, `⌘Z` / `Ctrl+Z` takes back the last choice.
+- Choices start over when the comparison is made anew: an input or a rule changes, or the sides are swapped.
+- **Narrow merge:** a list column under 500px stacks each row: path and kind, then the two cells one above the other, each with its side name. Under 640px of tool area, and on a phone, the list and the document take turns, with "See merged document / Birleştirilmiş belgeyi gör" and "Back to differences / Farklara dön" at the foot. On a phone the file line makes way for them; Aligned and List lead back to the inputs.
 
 ## Elevation & Materials
 
@@ -617,8 +637,9 @@ Rules: all strings come from one dictionary keyed by role; numbers and sizes are
 | Pinning | Pin this tool, Unpin this tool | Bu aracı sabitle, Sabitlemeyi kaldır |
 | JWT | Token, Decoded, Paste a token here, Times, Issued, Valid from, Expires, Expired, Not yet valid, Active, No expiry, Signature not verified | Token, Çözülmüş, Token'ı buraya yapıştır, Zamanlar, Oluşturulma, Geçerlilik başlangıcı, Bitiş, Süresi dolmuş, Henüz geçerli değil, Geçerli, Bitiş tarihi yok, İmza doğrulanmadı |
 | Base64 / URL | Encode, Decode, Swap, Paste text here, URL-safe Base64, Keep URL structure | Kodla, Çöz, Yer değiştir, Metni buraya yapıştır, URL uyumlu Base64, URL yapısını koru |
-| JSON compare | Source, Target, Inputs, Show result, Swap sides, Aligned, List, Only differences, Rules, Ignore order, Keys A to Z, Match items by, Ignored fields, Structure only, Treat null as missing, No differences, {n} unchanged lines, Markdown report, Mask values, Sorted source, Sorted target, Add field, Ignore this field, {n} ignored | Kaynak, Hedef, Girdiler, Sonucu göster, Tarafları değiştir, Hizalı, Liste, Yalnız farklar, Kurallar, Sırayı yok say, Anahtarlar A'dan Z'ye, Eşleştirme alanı, Yok sayılan alanlar, Yalnız yapı, null'u eksik say, Fark yok, {n} değişmeyen satır, Markdown raporu, Değerleri maskele, Sıralı kaynak, Sıralı hedef, Alan ekle, Bu alanı yok say, {n} yok sayıldı |
+| JSON compare | Source, Target, Inputs, Show result, Swap sides, Aligned, List, Only differences, Rules, Ignore order, Keys A to Z, Match items by, Ignored fields, Structure only, Treat null as missing, No differences, {n} unchanged lines, Markdown report, Mask values, Sorted source, Sorted target, Add field, Ignore this field, {n} ignored, Ignore case, Ignore extra spaces, Number tolerance, Apply to source, Compare as it is, Patch applied | Kaynak, Hedef, Girdiler, Sonucu göster, Tarafları değiştir, Hizalı, Liste, Yalnız farklar, Kurallar, Sırayı yok say, Anahtarlar A'dan Z'ye, Eşleştirme alanı, Yok sayılan alanlar, Yalnız yapı, null'u eksik say, Fark yok, {n} değişmeyen satır, Markdown raporu, Değerleri maskele, Sıralı kaynak, Sıralı hedef, Alan ekle, Bu alanı yok say, {n} yok sayıldı, Büyük/küçük harfi yok say, Fazla boşlukları yok say, Sayı toleransı, Kaynağa uygula, Olduğu gibi karşılaştır, Patch uygulandı |
 | Difference kinds | Added, Removed, Changed, Moved, Type changed | Eklendi, Silindi, Değişti, Taşındı, Tip değişti |
+| Merge | Merge, Merged document, Take all from target, Reset, {n} of {m} from target, Not present, Copy merged document, Download merged document, Expand document, Collapse document, {n} lines removed, from target, See merged document, Back to differences, Choices reset | Birleştir, Birleştirilmiş belge, Tümünü hedeften al, Sıfırla, {n} / {m} hedeften, Yok, Birleştirilmiş belgeyi kopyala, Birleştirilmiş belgeyi indir, Belgeyi genişlet, Belgeyi daralt, {n} satır çıkarıldı, hedeften, Birleştirilmiş belgeyi gör, Farklara dön, Seçimler sıfırlandı |
 
 ## Motion
 
@@ -649,10 +670,12 @@ Motion is a requirement of this design, not an extra. It is soft, short and neve
 | Jump to a difference | the result glides to it and its row is ringed in `accent-text`, the ring fading out | `slow` 220ms | `ease-out` |
 | Swapping sides | both inputs and the result fade across | `base` 160ms | `ease-out` |
 | Aligned and list view | the arriving view fades in; the segmented highlight slides | `slow` 220ms | `ease-out` |
+| A side chosen in a merge | box, background and value colour change together; a line that joins the document fades in and the document glides to it | `base` 160ms | `ease-out` |
+| Merged document expand / collapse | the difference list closes or opens and the document takes the room | `panel` 260ms | `ease-drawer` |
 | Ignored field chip | fades and `scale(0.95 -> 1)` in, the reverse out | `base` 160ms in, `fast` 120ms out | `ease-out` |
 | Compare inputs open / fold | the height changes and the result follows; not while the line is dragged | `panel` 260ms | `ease-drawer` |
 
-**Rules:** transitions, not keyframes, for anything that can fire twice in a second. Move with `transform`, `translate`, `scale` and `opacity`; the only layout properties allowed to move are the sidebar's width (with the panel's margin beside it), the room for the toolbar's sidebar buttons, the height of the compare inputs, the size of a sliding highlight and a progress fill. Never `scale(0)`. UI stays under 300ms. Never delay input: focus and typing work while something is still arriving. Hover effects only under `@media (hover: hover) and (pointer: fine)`. With `prefers-reduced-motion: reduce`, keep the fades and drop sliding, rising and scaling.
+**Rules:** transitions, not keyframes, for anything that can fire twice in a second. Move with `transform`, `translate`, `scale` and `opacity`; the only layout properties allowed to move are the sidebar's width (with the panel's margin beside it), the room for the toolbar's sidebar buttons, the height of the compare inputs, the width of the merge list, the size of a sliding highlight and a progress fill. Never `scale(0)`. UI stays under 300ms. Never delay input: focus and typing work while something is still arriving. Hover effects only under `@media (hover: hover) and (pointer: fine)`. With `prefers-reduced-motion: reduce`, keep the fades and drop sliding, rising and scaling.
 
 ## Editor (CodeMirror 6)
 

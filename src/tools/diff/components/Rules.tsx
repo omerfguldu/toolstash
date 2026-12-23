@@ -17,6 +17,7 @@ import {
 import { fill } from "@/lib/i18n";
 
 import type { Rules as RuleSet } from "../engine/match";
+import { readTolerance } from "../engine/number";
 import type { DiffStrings } from "../strings";
 
 interface Props {
@@ -49,6 +50,39 @@ function Check({
         {label}
         {hint && <span className="block type-caption text-ink-muted">{hint}</span>}
       </span>
+    </label>
+  );
+}
+
+/** An absolute difference two numbers may have; applied as soon as what is typed is a number */
+function Tolerance({
+  value,
+  onChange,
+  t,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  t: DiffStrings;
+}) {
+  const [draft, setDraft] = useState(value);
+  // A point with nothing behind it yet is not a mistake
+  const invalid = readTolerance(draft.replace(/[.,]$/, "")) === null;
+  return (
+    <label className="flex min-h-8 items-center justify-between gap-2 py-1">
+      {t.tolerance}
+      <Input
+        value={draft}
+        inputMode="decimal"
+        placeholder="0"
+        spellCheck={false}
+        aria-invalid={invalid}
+        className="w-24 shrink-0 bg-surface text-right tabular-nums max-md:h-10"
+        onChange={(event) => {
+          setDraft(event.target.value);
+          const next = readTolerance(event.target.value);
+          if (next !== null && next !== value) onChange(next);
+        }}
+      />
     </label>
   );
 }
@@ -174,6 +208,23 @@ export function Rules({ rules, fields, onChange, open, onOpenChange, anchor, t }
           checked={rules.nullMissing}
           onChange={(nullMissing) => onChange({ ...rules, nullMissing })}
         />
+        <div className="mt-2 flex flex-col border-t pt-2">
+          <Check
+            label={t.ignoreCase}
+            checked={rules.ignoreCase}
+            onChange={(ignoreCase) => onChange({ ...rules, ignoreCase })}
+          />
+          <Check
+            label={t.ignoreSpace}
+            checked={rules.ignoreSpace}
+            onChange={(ignoreSpace) => onChange({ ...rules, ignoreSpace })}
+          />
+          <Tolerance
+            value={rules.tolerance}
+            onChange={(tolerance) => onChange({ ...rules, tolerance })}
+            t={t}
+          />
+        </div>
         <div className="mt-2 flex flex-col gap-1.5 border-t pt-2">
           <span className="text-ink-muted">{t.matchBy}</span>
           <Select

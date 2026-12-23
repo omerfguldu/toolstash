@@ -26,7 +26,7 @@ import type { DiffStrings } from "../strings";
 import { ExportItems, type ExportAction } from "./ExportItems";
 import { Rules } from "./Rules";
 
-export type View = "aligned" | "list";
+export type View = "aligned" | "list" | "merge";
 
 interface Props {
   view: View;
@@ -69,6 +69,10 @@ export function CompareToolbar({
   // Kept as state: the rules popover opens beside it on a phone
   const [more, setMore] = useState<HTMLButtonElement | null>(null);
   const items = <ExportItems actions={actions} mask={mask} onMask={onMask} t={t} />;
+  // Where the toolbar would wrap, "Only differences" keeps its icon only
+  const word = mobile ? "@max-[400px]/toolbar:sr-only" : "@max-[545px]/toolbar:sr-only";
+  const check = mobile ? "@max-[400px]/toolbar:hidden" : "@max-[545px]/toolbar:hidden";
+  const filter = mobile ? "@min-[400px]/toolbar:hidden" : "@min-[545px]/toolbar:hidden";
 
   return (
     <Toolbar dense>
@@ -78,29 +82,24 @@ export function CompareToolbar({
         options={[
           { value: "aligned", label: t.aligned },
           { value: "list", label: t.list },
+          { value: "merge", label: t.merge },
         ]}
         onChange={onView}
       />
       <Button
         variant="outline"
         aria-pressed={onlyDifferences}
-        disabled={!compared || view === "list"}
+        disabled={!compared || view !== "aligned"}
         onClick={() => onOnlyDifferences(!onlyDifferences)}
         title={t.onlyDifferences}
         className="aria-pressed:border-hairline-strong aria-pressed:bg-surface-sunken"
       >
         <CheckIcon
           data-icon="inline-start"
-          className={cn(
-            "@max-[340px]/toolbar:hidden",
-            onlyDifferences ? "text-accent-text" : "opacity-25",
-          )}
+          className={cn(check, onlyDifferences ? "text-accent-text" : "opacity-25")}
         />
-        {/* The narrowest phones have room for the sign only */}
-        <FilterIcon
-          className={cn("@min-[340px]/toolbar:hidden", onlyDifferences && "text-accent-text")}
-        />
-        <span className="@max-[340px]/toolbar:sr-only">{t.onlyDifferences}</span>
+        <FilterIcon className={cn(filter, onlyDifferences && "text-accent-text")} />
+        <span className={word}>{t.onlyDifferences}</span>
       </Button>
       <Rules
         rules={rules}

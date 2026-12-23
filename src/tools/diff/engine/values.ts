@@ -13,6 +13,8 @@ export interface Value {
   id: number;
   /** Values that are written to mean the same share it, whatever the rules leave out */
   own: number;
+  /** What tells items apart when this is their identity field */
+  identity: number;
   /** The key this value sits under, decoded and as written; null outside objects */
   key: string | null;
   keySource: string | null;
@@ -56,6 +58,11 @@ export interface Equality {
   ignored: readonly string[];
   structureOnly: boolean;
   nullMissing: boolean;
+  ignoreCase: boolean;
+  /** Spaces at the ends of a string and runs of them */
+  ignoreSpace: boolean;
+  /** How far apart two numbers may be and still be equal, as decimal text; empty means not at all */
+  tolerance: string;
 }
 
 export const EXACT: Equality = {
@@ -63,6 +70,9 @@ export const EXACT: Equality = {
   ignored: [],
   structureOnly: false,
   nullMissing: false,
+  ignoreCase: false,
+  ignoreSpace: false,
+  tolerance: "",
 };
 
 /** Whether an object member takes part in deciding if two objects are equal */
@@ -72,7 +82,13 @@ export const counts = (member: Value, rules: Equality) =>
 export function readValues(doc: ParsedJson, ids: Ids, rules: Equality): Value {
   const { toks } = doc;
   const ignored = new Set(rules.ignored);
-  const loose = rules.structureOnly || rules.nullMissing || ignored.size > 0;
+  const folds = rules.ignoreCase || rules.ignoreSpace;
+  const loose = rules.structureOnly || rules.nullMissing || folds || ignored.size > 0;
+  const fold = (text: string) => {
+    const spaced = rules.ignoreSpace ? text.replace(/\s+/g, " ").trim() : text;
+    // Lowercasing "İ" leaves a combining dot behind, which would keep it apart from "i"
+    return rules.ignoreCase ? spaced.replaceAll("İ", "i").toLowerCase() : spaced;
+  };
 
   const signatureOf = (isObject: boolean, kids: Value[], pick: (kid: Value) => number) => {
     if (isObject) {
@@ -104,7 +120,11 @@ export function readValues(doc: ParsedJson, ids: Ids, rules: Equality): Value {
             ? canonicalNumber(first.x)
             : first.x;
       const own = ids(`${first.c}${meaning}`);
-      return { ...base, type, own, id: rules.structureOnly ? ids(first.c) : own, kids: null };
+      const alike = folds && type === "string" ? ids(`${first.c}${fold(meaning)}`) : own;
+      const id = rules.structureOnly ? ids(first.c) : alike;
+      // Where only kinds are compared, the written value still says who is who
+      const identity = rules.structureOnly ? own : alike;
+      return { ...base, type, own, id, identity, kids: null };
     }
     const kids = node.kids.map((kid) => read(kid, node.isObject));
     const own = ids(signatureOf(node.isObject, kids, (kid) => kid.own));
@@ -117,7 +137,8 @@ export function readValues(doc: ParsedJson, ids: Ids, rules: Equality): Value {
         : kids;
       id = ids(signatureOf(node.isObject, counted, (kid) => kid.id));
     }
-    return { ...base, type: node.isObject ? "object" : "array", own, id, kids };
+    const type = node.isObject ? "object" : "array";
+    return { ...base, type, own, id, identity: own, kids };
   };
 
   return read(buildTree(toks), false);

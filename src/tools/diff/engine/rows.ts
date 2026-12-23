@@ -90,20 +90,26 @@ interface Line {
   toks: Token[];
 }
 
-const punct = (x: string): Token => ({ c: "p", x });
-const BRACKETS = { object: ["{", "}"], array: ["[", "]"] } as const;
+export const punct = (x: string): Token => ({ c: "p", x });
+export const BRACKETS = { object: ["{", "}"], array: ["[", "]"] } as const;
 const byName = new Intl.Collator("en");
 
-const head = (value: Value): Token[] =>
+export const head = (value: Value): Token[] =>
   value.keySource === null ? [] : [{ c: "k", x: value.keySource }, punct(": ")];
-const tail = (comma: boolean) => (comma ? [punct(",")] : []);
+export const tail = (comma: boolean) => (comma ? [punct(",")] : []);
 const scalar = (value: Value): Token => ({
   c: (value.type === "null" ? "z" : value.type[0]!) as Token["c"],
   x: value.source,
 });
 
 /** One side's value laid out on its own */
-function linesOf(value: Value, depth: number, comma: boolean, sortKeys: boolean, out: Line[] = []) {
+export function linesOf(
+  value: Value,
+  depth: number,
+  comma: boolean,
+  sortKeys: boolean,
+  out: Line[] = [],
+) {
   if (!value.kids) {
     out.push({ depth, toks: [...head(value), scalar(value), ...tail(comma)] });
     return out;
@@ -221,6 +227,7 @@ export function layOut(root: Pair, rules: Rules): Layout {
         a: a && { from: a.from, to: a.to },
         b: b && { from: b.from, to: b.to },
       }) - 1;
+    pair.entry = entry;
 
     if (pair.status === "ignored") {
       counts.ignored++;
@@ -251,6 +258,7 @@ export function layOut(root: Pair, rules: Rules): Layout {
         counts[a ? "removed" : "added"]++;
         const value = preview((a ?? b)!);
         id = difference(own, place, a ? value : null, b ? value : null);
+        pair.diff = id;
       }
       for (const line of linesOf((a ?? b)!, depth, a ? commaA : commaB, rules.sortKeys)) {
         const cell = { ...line, mark: own };
@@ -262,6 +270,7 @@ export function layOut(root: Pair, rules: Rules): Layout {
     if (pair.moved) {
       counts.moved++;
       diff = difference("mov", place, position(pair.aIndex), position(pair.bIndex));
+      pair.movedDiff = diff;
       mark = "mov";
     }
     const movedNote = (index: number): Note | undefined =>
@@ -272,6 +281,7 @@ export function layOut(root: Pair, rules: Rules): Layout {
       if (pair.typeChanged) counts.types++;
       // A moved item that also changed is two differences on one row
       const id = difference("chg", place, preview(a), preview(b), pair.typeChanged);
+      pair.diff = id;
       const left = linesOf(a, depth, commaA, rules.sortKeys);
       const right = linesOf(b, depth, commaB, rules.sortKeys);
       const range =

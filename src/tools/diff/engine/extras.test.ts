@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { readJson, type ParsedJson } from "../../../lib/json/tokens.ts";
+import { applyPatch } from "./apply.ts";
 import { foldRows } from "./fold.ts";
 import type { Rules } from "./match.ts";
+import { readTolerance, within } from "./number.ts";
 import type { Operation } from "./patch.ts";
 import { createComparer } from "./process.ts";
 import { markdownReport, type ReportWords } from "./report.ts";
@@ -15,6 +18,9 @@ const rules: Rules = {
   ignored: [],
   structureOnly: false,
   nullMissing: false,
+  ignoreCase: false,
+  ignoreSpace: false,
+  tolerance: "",
 };
 
 function diff(a: unknown, b: unknown, changes: Partial<Rules> = {}) {
@@ -238,7 +244,7 @@ function random(seed: number) {
 function build(next: () => number, depth: number): unknown {
   const pick = Math.floor(next() * (depth > 2 ? 4 : 7));
   if (pick === 0) return Math.floor(next() * 4);
-  if (pick === 1) return ["a", "b", "c"][Math.floor(next() * 3)];
+  if (pick === 1) return ["a", "b", "c", "A", " b "][Math.floor(next() * 5)];
   if (pick === 2) return next() < 0.5;
   if (pick === 3) return null;
   const size = Math.floor(next() * 5);
@@ -282,9 +288,13 @@ test("applying the patch leaves no difference, under every rule", () => {
     { structureOnly: true },
     { nullMissing: true },
     { nullMissing: true, ignored: ["b"], ignoreOrder: true },
+    { tolerance: "1" },
+    { ignoreCase: true, ignoreSpace: true },
+    { tolerance: "1", ignoreCase: true, ignoreOrder: true },
+    { tolerance: "1", match: "none" },
   ];
   const next = random(20_261_223);
-  for (let n = 0; n < 1500; n++) {
+  for (let n = 0; n < 2200; n++) {
     const source = build(next, 0);
     const target = change(source, next);
     const chosen = variants[n % variants.length]!;
@@ -292,12 +302,137 @@ test("applying the patch leaves no difference, under every rule", () => {
     const written = JSON.stringify(target);
     const { patch } = diff(JSON.stringify(source), written, chosen);
     const patched = apply(source, patch);
+    if (patch.length) {
+      // The applier of the app agrees with the one of this test
+      const applied = applyPatch(parse(JSON.stringify(source)), parse(writePatch(patch)));
+      assert.ok(applied?.ok, JSON.stringify({ n, source, patch }));
+      assert.deepEqual(JSON.parse(applied.text), patched);
+    }
     const left = diff(JSON.stringify(patched), written, chosen);
     const note = JSON.stringify({ n, chosen, source, target, patch });
     assert.equal(left.differences.length, 0, note);
     // With nothing left out, the patched document is the target itself
-    if (!chosen.ignoreOrder && !chosen.ignored && !chosen.structureOnly && !chosen.nullMissing) {
+    const loose = [
+      "ignoreOrder",
+      "ignored",
+      "structureOnly",
+      "nullMissing",
+      "tolerance",
+      "ignoreCase",
+    ];
+    if (!loose.some((rule) => rule in chosen)) {
       assert.deepEqual(patched, target, note);
     }
   }
+});
+
+function parse(text: string): ParsedJson {
+  const doc = readJson(text);
+  assert.ok(doc.ok, text);
+  return doc;
+}
+
+test("case and extra spaces count only when asked", () => {
+  const a = { name: "Ada  Lovelace ", code: "AB", Key: 1 };
+  const b = { name: "Ada Lovelace", code: "ab", key: 1 };
+  assert.equal(diff(a, b).counts.changed, 2);
+  assert.equal(diff(a, b, { ignoreSpace: true }).counts.changed, 1);
+  const both = diff(a, b, { ignoreSpace: true, ignoreCase: true });
+  assert.equal(both.counts.changed, 0);
+  // Keys are never folded
+  assert.equal(both.counts.added + both.counts.removed, 2);
+  assert.equal(diff(["İZMİR"], ["izmir"], { ignoreCase: true }).differences.length, 0);
+});
+
+test("case can be ignored in the field that identifies items", () => {
+  const d = diff(
+    [
+      { name: "ada", n: 1 },
+      { name: "alan", n: 2 },
+    ],
+    [
+      { name: "Alan", n: 2 },
+      { name: "Ada", n: 3 },
+    ],
+    { ignoreCase: true },
+  );
+  assert.equal(d.counts.added + d.counts.removed, 0);
+  assert.equal(d.counts.changed, 1);
+});
+
+test("numbers within the tolerance are equal, exactly worked out", () => {
+  assert.ok(within("0.1", "0.3", "0.2"));
+  assert.ok(!within("0.1", "0.31", "0.2"));
+  assert.ok(within("12.5e1", "125.001", "0.001"));
+  assert.ok(!within("9007199254740993", "9007199254740991", "1"));
+  assert.ok(!within("1e999999", "1", "1"));
+  assert.equal(diff('{"a":1.001}', '{"a":1}', { tolerance: "0.001" }).differences.length, 0);
+  assert.equal(diff('{"a":1.002}', '{"a":1}', { tolerance: "0.001" }).differences.length, 1);
+  assert.equal(diff('{"a":"1"}', '{"a":1}', { tolerance: "5" }).counts.types, 1);
+});
+
+test("a near item is found where it moved to", () => {
+  const d = diff("[1.01, 5, 9]", "[5, 9, 1]", { tolerance: "0.1" });
+  assert.equal(d.counts.added + d.counts.removed + d.counts.changed, 0);
+  assert.equal(d.counts.moved, 1);
+  const loose = diff("[1.01, 5]", "[5, 1]", { tolerance: "0.1", ignoreOrder: true });
+  assert.equal(loose.differences.length, 0);
+});
+
+test("reads a tolerance typed by hand", () => {
+  assert.equal(readTolerance(" 0,5 "), "0.5");
+  assert.equal(readTolerance(""), "");
+  assert.equal(readTolerance("0,00"), "");
+  assert.equal(readTolerance("0.05"), "0.05");
+  assert.equal(readTolerance("1e-3"), "1e-3");
+  for (const bad of ["-1", "a", "1.", ".5", "1e99999"]) assert.equal(readTolerance(bad), null);
+});
+
+test("tells a patch from other documents", () => {
+  const operations = (a: string, b: string) => createComparer()(a, b, rules).operations;
+  const patch = '[{"op":"remove","path":"/a"}]';
+  assert.equal(operations('{"a":1}', patch), 1);
+  assert.equal(operations(patch, patch), null);
+  assert.equal(operations("{}", "[]"), null);
+  assert.equal(operations("{}", '[{"op":"go","path":"/a"}]'), null);
+  assert.equal(operations("{}", '[{"op":"add","path":"a"}]'), null);
+  assert.equal(operations("{}", '[{"id":1}]'), null);
+});
+
+const applied = (source: string, patch: unknown[]) =>
+  applyPatch(parse(source), parse(JSON.stringify(patch)))!;
+
+test("applies every kind of operation and keeps spellings", () => {
+  const result = applied('{"a":1.50e1,"b":{"c":[1,2]},"d/e":true}', [
+    { op: "test", path: "/a", value: 15 },
+    { op: "copy", from: "/a", path: "/b/n" },
+    { op: "move", from: "/b/c/0", path: "/b/c/-" },
+    { op: "replace", path: "/d~1e", value: null },
+    { op: "add", path: "/b/c/0", value: "x" },
+    { op: "remove", path: "/a" },
+  ]);
+  assert.ok(result.ok);
+  assert.match(result.text, /"n": 1\.50e1/);
+  assert.deepEqual(JSON.parse(result.text), { b: { c: ["x", 2, 1], n: 15 }, "d/e": null });
+  const root = applied("[1]", [{ op: "replace", path: "", value: { z: 1 } }]);
+  assert.ok(root.ok);
+  assert.deepEqual(JSON.parse(root.text), { z: 1 });
+});
+
+test("names the operation that cannot be applied, and why", () => {
+  const source = '{"a":[1],"b":{}}';
+  const reason = (operation: object) => {
+    const result = applied(source, [{ op: "test", path: "/a", value: [1] }, operation]);
+    assert.ok(!result.ok);
+    assert.equal(result.operation, 2);
+    return result.reason;
+  };
+  assert.equal(reason({ op: "remove", path: "/c" }), "missing");
+  assert.equal(reason({ op: "add", path: "/a/5", value: 1 }), "missing");
+  assert.equal(reason({ op: "add", path: "/a/01", value: 1 }), "missing");
+  assert.equal(reason({ op: "add", path: "/a/0/x", value: 1 }), "missing");
+  assert.equal(reason({ op: "replace", path: "/a/0" }), "incomplete");
+  assert.equal(reason({ op: "move", path: "/a/0" }), "incomplete");
+  assert.equal(reason({ op: "move", from: "/b", path: "/b/c" }), "inside");
+  assert.equal(reason({ op: "test", path: "/a/0", value: "1" }), "test");
 });

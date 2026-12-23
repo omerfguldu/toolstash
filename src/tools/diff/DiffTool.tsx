@@ -9,6 +9,7 @@ import {
   ArrowLeftRightIcon,
   ArrowUpDownIcon,
   ArrowUpIcon,
+  CaseSensitiveIcon,
   ChevronDownIcon,
   ChevronUpIcon,
   CircleCheckIcon,
@@ -19,10 +20,15 @@ import {
   FileTextIcon,
   FilterIcon,
   FolderOpenIcon,
+  GitMergeIcon,
+  ListChecksIcon,
   ListIcon,
   PanelTopIcon,
+  RotateCcwIcon,
   ShapesIcon,
+  SpaceIcon,
   VenetianMaskIcon,
+  WandSparklesIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
@@ -47,12 +53,16 @@ import type { ToolProps } from "@/tools/types";
 
 import { Changes, type Kind } from "./components/Changes";
 import { CompareToolbar, type View } from "./components/CompareToolbar";
+import { MergeView } from "./components/MergeView";
 import { Result, type Jump } from "./components/Result";
 import { RowMenu, type RowMenuState } from "./components/RowMenu";
 import { SideHead } from "./components/SideHead";
+import { applyPatch, type Applied, type Reason } from "./engine/apply";
 import type { Rules as RuleSet } from "./engine/match";
+import { mergedText } from "./engine/merge";
+import { readTolerance } from "./engine/number";
 import type { Side } from "./engine/process";
-import { exportActions } from "./exports";
+import { download, exportActions } from "./exports";
 import { diffStrings, type DiffStrings } from "./strings";
 import { SIGN, summarise } from "./summary";
 import { LARGE_INPUT, useCompare } from "./useCompare";
@@ -69,6 +79,9 @@ const DEFAULT_RULES: RuleSet = {
   ignored: [],
   structureOnly: false,
   nullMissing: false,
+  ignoreCase: false,
+  ignoreSpace: false,
+  tolerance: "",
 };
 /** Rules saved by an earlier version lack the newer ones */
 const isRules = (v: unknown) => {
@@ -82,7 +95,11 @@ const isRules = (v: unknown) => {
     (rules.ignored === undefined ||
       (Array.isArray(rules.ignored) && rules.ignored.every((name) => typeof name === "string"))) &&
     flag(rules.structureOnly) &&
-    flag(rules.nullMissing)
+    flag(rules.nullMissing) &&
+    flag(rules.ignoreCase) &&
+    flag(rules.ignoreSpace) &&
+    (rules.tolerance === undefined ||
+      (typeof rules.tolerance === "string" && readTolerance(rules.tolerance) !== null))
   );
 };
 const loadRules = (): RuleSet => ({
@@ -91,7 +108,23 @@ const loadRules = (): RuleSet => ({
 });
 const grammar = [json(), closeBrackets(), keymap.of(closeBracketsKeymap)];
 const SIDES = [0, 1] as const;
+const REASONS = {
+  missing: "patchMissing",
+  test: "patchTest",
+  incomplete: "patchIncomplete",
+  inside: "patchInside",
+} as const satisfies Record<Reason, keyof DiffStrings>;
 type Index = (typeof SIDES)[number];
+
+/** The sides chosen for the differences of one comparison, and the choices before */
+interface Choices {
+  stamp: number;
+  take: ReadonlySet<number>;
+  past: ReadonlySet<number>[];
+}
+const NOTHING: ReadonlySet<number> = new Set();
+/** Where `⌘Z` belongs to the text being edited */
+const EDITING = "input, textarea, [contenteditable='true'], .cm-editor";
 
 /** The inputs never push the result under this, and never get smaller than this */
 const MIN_INPUTS = 120;
@@ -123,7 +156,7 @@ export default function DiffTool({ active }: ToolProps) {
   const [names, setNames] = useState<[string | null, string | null]>([null, null]);
   const [rules, setRules] = useState(loadRules);
   const [view, setView] = useState<View>(() =>
-    load("diff.view", "aligned", (v) => v === "aligned" || v === "list"),
+    load("diff.view", "aligned", (v) => v === "aligned" || v === "list" || v === "merge"),
   );
   const [mask, setMask] = useState(() => load("diff.mask", false, (v) => typeof v === "boolean"));
   const [filter, setFilter] = useState<Kind>("all");
@@ -140,13 +173,24 @@ export default function DiffTool({ active }: ToolProps) {
   const [current, setCurrent] = useState(-1);
   const [jumpTo, setJumpTo] = useState<Jump | null>(null);
   const [menu, setMenu] = useState<RowMenuState | null>(null);
+  const [choices, setChoices] = useState<Choices>({ stamp: 0, take: NOTHING, past: [] });
+  /** The merged document takes the whole merge view */
+  const [docOpen, setDocOpen] = useState(false);
+  // Chosen on the patch panel; a new target asks again
+  const [asIs, setAsIs] = useState(false);
 
-  const { answer, lastDiff } = useCompare(texts[0], texts[1], rules, immediate, (result) => {
-    if (result.diff) {
-      if (collapse.current) setOpen(false);
-      collapse.current = false;
-    } else if (result.source.status !== "ok" || result.target.status !== "ok") setOpen(true);
-  });
+  const { answer, lastDiff, merged, merge } = useCompare(
+    texts[0],
+    texts[1],
+    rules,
+    immediate,
+    (result) => {
+      if (result.diff) {
+        if (collapse.current) setOpen(false);
+        collapse.current = false;
+      } else if (result.source.status !== "ok" || result.target.status !== "ok") setOpen(true);
+    },
+  );
 
   const answered = !!answer && answer.source === texts[0] && answer.target === texts[1];
   const sides: (Side | null)[] = SIDES.map((i) => {
@@ -158,7 +202,21 @@ export default function DiffTool({ active }: ToolProps) {
   const diff = filled ? (answer?.result.diff ?? (broken ? lastDiff : null)) : null;
   const stale = !!diff && !answer?.result.diff;
   const count = diff?.differences.length ?? 0;
+  // A patch in the target is offered for applying rather than compared, until told otherwise
+  const [refused, setRefused] = useState<{ on: [string, string]; why: Applied } | null>(null);
+  const operations = answered && !asIs ? answer.result.operations : null;
+  const patch = !!diff && operations !== null;
+  const why =
+    refused && refused.on[0] === texts[0] && refused.on[1] === texts[1] ? refused.why : null;
+  const operationsText =
+    operations === 1 ? t.patch1 : fill(t.patchN, { n: formatNumber(lang, operations ?? 0) });
   const listed = view === "list";
+  const merging = view === "merge";
+  // A new comparison numbers its differences anew, so earlier choices do not carry over
+  const stamp = diff?.stamp ?? 0;
+  const take = choices.stamp === stamp ? choices.take : NOTHING;
+  const past = choices.stamp === stamp ? choices.past : [];
+  const mergedDoc = diff && merged?.stamp === diff.stamp ? merged.doc : null;
   // A filter for a kind that no longer occurs shows everything
   const kind = diff?.changes.some((change) => change.kind === filter) ? filter : "all";
   const shown =
@@ -173,6 +231,7 @@ export default function DiffTool({ active }: ToolProps) {
     setCurrent(-1);
     setJumpTo(null);
     setMenu(null);
+    setDocOpen(false);
   }
 
   const sourceCard = useErrorCard(answered && sides[0]?.status === "error", texts[0], sourceTyped);
@@ -182,6 +241,16 @@ export default function DiffTool({ active }: ToolProps) {
   const labels = [t.source, t.target];
   const inputsShown = !diff || open;
   const resultShown = !!diff && !(mobile && open);
+
+  function applyTarget() {
+    const [base, changes] = [readJson(texts[0]), readJson(texts[1])];
+    if (!base.ok || !changes.ok) return;
+    const result = applyPatch(base, changes);
+    if (!result) return;
+    if (!result.ok) return setRefused({ on: texts, why: result });
+    replaceSide(1, result.text, null, "input.patch");
+    offerUndo(1, t.patchApplied);
+  }
 
   function replaceSide(i: Index, text: string, name: string | null, userEvent = "input.load") {
     const view = editors[i]!.current;
@@ -286,6 +355,7 @@ export default function DiffTool({ active }: ToolProps) {
   }
 
   function jump(step: 1 | -1) {
+    if (patch) return;
     // The list steps through what its filter shows
     const order = listed ? shown : (diff?.differences.map((_, i) => i) ?? []);
     if (!order.length || stale) return;
@@ -295,8 +365,57 @@ export default function DiffTool({ active }: ToolProps) {
     goTo(order[next]!);
   }
 
+  function pick(next: ReadonlySet<number>) {
+    setChoices({ stamp, take: next, past: [...past, take] });
+  }
+
+  function chooseSide(index: number, fromTarget: boolean) {
+    if (take.has(index) === fromTarget) return;
+    const next = new Set(take);
+    if (fromTarget) next.add(index);
+    else next.delete(index);
+    pick(next);
+  }
+
+  function undoChoice() {
+    // The choices are locked while the result is behind the inputs
+    if (stale) return;
+    setChoices((was) =>
+      was.stamp === stamp && was.past.length
+        ? { stamp, take: was.past.at(-1)!, past: was.past.slice(0, -1) }
+        : was,
+    );
+  }
+
+  /** Takes every side at once, or none, and offers to take that back */
+  function pickAll(next: ReadonlySet<number>, title: string) {
+    const before = take;
+    pick(next);
+    const id = toast.add({
+      title,
+      type: "success",
+      actionProps: {
+        children: t.undo,
+        onClick: () => {
+          setChoices((was) =>
+            was.stamp === stamp ? { stamp, take: before, past: [...was.past, was.take] } : was,
+          );
+          toast.close(id);
+        },
+      },
+    });
+  }
+
+  const takeAll = () =>
+    pickAll(
+      new Set(diff?.changes.map((_, i) => i)),
+      count === 1 ? t.tookAll1 : fill(t.tookAllN, { n: formatNumber(lang, count) }),
+    );
+  const reset = () => pickAll(NOTHING, t.wasReset);
+
   function chooseView(next: View) {
     setView(next);
+    setDocOpen(false);
     setMenu(null);
     save("diff.view", next);
   }
@@ -322,7 +441,7 @@ export default function DiffTool({ active }: ToolProps) {
 
   const actions = exportActions({
     diff,
-    stale,
+    stale: stale || patch,
     texts,
     sides,
     match: rules.match,
@@ -330,6 +449,7 @@ export default function DiffTool({ active }: ToolProps) {
     t,
     lang,
     copy,
+    merged: merging && count && mergedDoc ? () => mergedText(mergedDoc.lines) : null,
   });
 
   function copyValue(range: { from: number; to: number }, text: string) {
@@ -391,6 +511,27 @@ export default function DiffTool({ active }: ToolProps) {
   }, [active]);
 
   useIncoming(active, { onFiles: takeFiles, onText: paste });
+
+  useEffect(() => {
+    if (merging && stamp && !patch) merge(stamp, [...take]);
+  }, [merging, stamp, patch, take, merge]);
+
+  const back = useRef(undoChoice);
+  useEffect(() => {
+    back.current = undoChoice;
+  });
+  useEffect(() => {
+    if (!active || !merging) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey) return;
+      if (event.key.toLowerCase() !== "z") return;
+      if (event.target instanceof Element && event.target.closest(EDITING)) return;
+      event.preventDefault();
+      back.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, merging]);
 
   const step = useRef(jump);
   useEffect(() => {
@@ -462,9 +603,40 @@ export default function DiffTool({ active }: ToolProps) {
         () => changeRules({ ...rules, nullMissing: !rules.nullMissing }),
         rules.nullMissing,
       ),
+      command(
+        "transform",
+        "case",
+        "ignoreCase",
+        CaseSensitiveIcon,
+        () => changeRules({ ...rules, ignoreCase: !rules.ignoreCase }),
+        rules.ignoreCase,
+      ),
+      command(
+        "transform",
+        "space",
+        "ignoreSpace",
+        SpaceIcon,
+        () => changeRules({ ...rules, ignoreSpace: !rules.ignoreSpace }),
+        rules.ignoreSpace,
+      ),
+      ...(patch ? [command("actions", "apply", "applyPatch", WandSparklesIcon, applyTarget)] : []),
       command("transform", "swap", "swap", ArrowLeftRightIcon, swap),
-      command("view", "aligned", "alignedView", Columns2Icon, () => chooseView("aligned"), !listed),
+      command(
+        "view",
+        "aligned",
+        "alignedView",
+        Columns2Icon,
+        () => chooseView("aligned"),
+        view === "aligned",
+      ),
       command("view", "list", "listView", ListIcon, () => chooseView("list"), listed),
+      command("view", "merge", "mergeView", GitMergeIcon, () => chooseView("merge"), merging),
+      ...(merging && count && !patch && !stale
+        ? [
+            command("actions", "take-all", "takeAll", ListChecksIcon, takeAll),
+            command("actions", "reset-choices", "reset", RotateCcwIcon, reset),
+          ]
+        : []),
       command("view", "mask", "maskValues", VenetianMaskIcon, () => chooseMask(!mask), mask),
       ...actions
         .filter((action) => !action.disabled)
@@ -505,7 +677,7 @@ export default function DiffTool({ active }: ToolProps) {
     />
   );
 
-  const navigator = diff && (
+  const navigator = diff && !patch && (
     <>
       <span className="type-caption text-ink-secondary tabular-nums" aria-live="polite">
         {current < 0 || !count
@@ -553,6 +725,7 @@ export default function DiffTool({ active }: ToolProps) {
   const failed = SIDES.find((i) => sides[i]?.status === "error");
 
   function status() {
+    if (patch && failed === undefined) return <span>{t.patchTitle}</span>;
     if (failed !== undefined) {
       const side = sides[failed] as Extract<Side, { status: "error" }>;
       return (
@@ -616,7 +789,7 @@ export default function DiffTool({ active }: ToolProps) {
     );
   }
 
-  const resultHidden = !count && (listed || (onlyDifferences && !showSame));
+  const resultHidden = !count && (view !== "aligned" || (onlyDifferences && !showSame));
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -625,7 +798,7 @@ export default function DiffTool({ active }: ToolProps) {
         onView={chooseView}
         onlyDifferences={onlyDifferences}
         onOnlyDifferences={chooseOnlyDifferences}
-        compared={!!diff}
+        compared={!!diff && !patch}
         rules={rules}
         fields={diff?.fields ?? []}
         onRules={changeRules}
@@ -640,7 +813,8 @@ export default function DiffTool({ active }: ToolProps) {
 
       <div ref={area} className="flex min-h-0 flex-1 flex-col">
         {/* The file line of both sides, and the header of the result */}
-        {!(mobile && inputsShown) && (
+        {/* On a phone a merge needs the room, and the other views lead back to the inputs */}
+        {!(mobile && (inputsShown || (merging && !!count && !patch))) && (
           <div className="shrink-0 border-b">
             <div className="grid h-9 grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] items-center max-md:h-11">
               <div className="group/side min-w-0">{head(0)}</div>
@@ -650,7 +824,7 @@ export default function DiffTool({ active }: ToolProps) {
                 {!mobile && navigator}
               </div>
             </div>
-            {mobile && diff && (
+            {mobile && diff && !patch && (
               <div className="flex h-11 items-center justify-end gap-2 border-t pr-1">
                 {navigator}
               </div>
@@ -700,6 +874,7 @@ export default function DiffTool({ active }: ToolProps) {
                         else if (!contents.current[i]!.trim() && next.trim()) {
                           collapse.current = true;
                         }
+                        if (i && (isImmediate || !next)) setAsIs(false);
                         contents.current[i] = next;
                         setTexts((was) => (i ? [was[0], next] : [next, was[1]]));
                         if (!next) setNames((was) => (i ? [was[0], null] : [null, was[1]]));
@@ -759,26 +934,83 @@ export default function DiffTool({ active }: ToolProps) {
           {mobile && diff && open && (
             <div className="shrink-0 border-t p-2">
               <Button variant="outline" className="w-full" onClick={() => setOpen(false)}>
-                {fill(t.showResult, { n: total })}
+                {fill(t.showResult, { n: patch ? "JSON Patch" : total })}
               </Button>
             </div>
           )}
 
           {resultShown &&
-            (resultHidden ? (
+            (patch ? (
+              <div className="appear flex min-h-0 flex-1 flex-col items-center justify-center gap-1 overflow-y-auto px-6 py-3 text-center">
+                <p className="type-heading">{t.patchTitle}</p>
+                <p className="max-w-[52ch] type-small text-ink-muted">{operationsText}</p>
+                {why && !why.ok && (
+                  <p
+                    role="alert"
+                    className="appear mt-2 max-w-[60ch] rounded-md border bg-error-soft px-3 py-2 type-small break-words"
+                  >
+                    {fill(t.patchFailed, {
+                      n: why.operation,
+                      op: why.op,
+                      path: why.path,
+                      reason: t[REASONS[why.reason]],
+                    })}
+                  </p>
+                )}
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <Button onClick={applyTarget}>{t.applyPatch}</Button>
+                  <Button variant="link" onClick={() => setAsIs(true)}>
+                    {t.comparePatch}
+                  </Button>
+                </div>
+              </div>
+            ) : resultHidden ? (
               <div className="appear flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-6 text-center">
                 <p className="type-heading">{t.noDifferences}</p>
                 <p className="max-w-[52ch] type-small text-ink-muted">
                   {rules.structureOnly ? t.sameStructureHint : t.sameHint}
+                  {(rules.ignoreCase || rules.ignoreSpace || rules.tolerance) && ` ${t.looseHint}`}
                   {diff.ignoredNames.length > 0 &&
                     ` ${fill(t.ignoredHint, { names: diff.ignoredNames.join(", ") })}`}
                 </p>
-                {!listed && (
+                {view === "aligned" && (
                   <Button variant="link" onClick={() => setShowSame(true)}>
                     {t.showAll}
                   </Button>
                 )}
               </div>
+            ) : merging ? (
+              <MergeView
+                changes={diff.changes}
+                take={take}
+                onChoose={chooseSide}
+                onTakeAll={takeAll}
+                onReset={reset}
+                merged={mergedDoc}
+                onCopy={() =>
+                  copyText(mergedText(mergedDoc?.lines ?? []), {
+                    copied: t.copied,
+                    blocked: t.copyBlocked,
+                  })
+                }
+                onDownload={() =>
+                  download("toolstash.merged.json", mergedText(mergedDoc?.lines ?? []))
+                }
+                open={docOpen}
+                onOpen={setDocOpen}
+                jump={jumpTo}
+                onMenu={(change, anchor) =>
+                  setMenu({
+                    entry: diff.rows[diff.differences[change]!]!.entry,
+                    anchor,
+                    change,
+                  })
+                }
+                mobile={mobile}
+                stale={stale}
+                t={t}
+                lang={lang}
+              />
             ) : listed ? (
               <Changes
                 changes={diff.changes}

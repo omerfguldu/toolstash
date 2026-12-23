@@ -1,5 +1,5 @@
 /** What can be taken out of a comparison: the report, the patch and sorted copies. */
-import { ArrowDownAZIcon, CopyIcon, DownloadIcon, FileDiffIcon } from "lucide-react";
+import { ArrowDownAZIcon, CopyIcon, DownloadIcon, FileDiffIcon, GitMergeIcon } from "lucide-react";
 
 import { fill, type Lang } from "@/lib/i18n";
 
@@ -22,9 +22,11 @@ interface Context {
   t: DiffStrings;
   lang: Lang;
   copy: (text: string) => void;
+  /** The merged document, while the merge view has one */
+  merged: (() => string) | null;
 }
 
-function download(name: string, text: string) {
+export function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
@@ -55,7 +57,7 @@ function report(diff: Diff, { mask, t, lang }: Context) {
 }
 
 export function exportActions(context: Context): ExportAction[] {
-  const { diff, stale, texts, sides, match, copy } = context;
+  const { diff, stale, texts, sides, match, copy, merged } = context;
   const noResult = !diff || stale;
 
   const sorted = (i: 0 | 1): ExportAction => ({
@@ -70,7 +72,29 @@ export function exportActions(context: Context): ExportAction[] {
     },
   });
 
+  const merging: ExportAction[] = merged
+    ? [
+        {
+          id: "copy-merged",
+          label: "copyMerged",
+          icon: GitMergeIcon,
+          group: 3,
+          disabled: noResult,
+          run: () => copy(merged()),
+        },
+        {
+          id: "download-merged",
+          label: "downloadMerged",
+          icon: DownloadIcon,
+          group: 3,
+          disabled: noResult,
+          run: () => download("toolstash.merged.json", merged()),
+        },
+      ]
+    : [];
+
   return [
+    ...merging,
     {
       id: "report",
       label: "report",

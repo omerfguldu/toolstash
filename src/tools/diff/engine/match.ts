@@ -2,6 +2,7 @@
  * Decides which value of one document answers to which value of the other: object members by key,
  * array items by an identity field, otherwise by content, otherwise by position.
  */
+import { within } from "./number.ts";
 import { counts, type Equality, type Value } from "./values.ts";
 
 export interface Rules extends Equality {
@@ -28,6 +29,10 @@ export interface Pair {
   kids: Pair[] | null;
   /** An array item named by its identity field, such as id=1 */
   tag?: string;
+  /** Set when the rows are laid out: the value's place among them, and its differences */
+  entry?: number;
+  diff?: number;
+  movedDiff?: number;
 }
 
 /** Array item index on one side to index on the other */
@@ -42,11 +47,46 @@ const CROSS_LIMIT = 250_000;
 const memberNamed = (item: Value, field: string) =>
   item.type === "object" ? item.kids!.find((kid) => kid.key === field) : undefined;
 
-// The value as written decides identity, even where the rules compare kinds only
 const scalarField = (item: Value, field: string) => {
   const found = memberNamed(item, field);
-  return found && !found.kids ? found.own : undefined;
+  return found && !found.kids ? found.identity : undefined;
 };
+
+/** Two numbers the tolerance lets through */
+const near = (a: Value, b: Value, rules: Rules) =>
+  !!rules.tolerance &&
+  a.type === "number" &&
+  b.type === "number" &&
+  within(a.source, b.source, rules.tolerance);
+
+/** Equal under the rules, tolerance included, which ids cannot express */
+function alike(a: Value, b: Value, rules: Rules): boolean {
+  if (a.id === b.id) return true;
+  if (a.type !== b.type) return false;
+  if (!a.kids) return near(a, b!, rules);
+  const mine = a.type === "object" ? a.kids.filter((kid) => counts(kid, rules)) : a.kids;
+  const theirs = a.type === "object" ? b.kids!.filter((kid) => counts(kid, rules)) : b.kids!;
+  if (mine.length !== theirs.length) return false;
+  if (a.type === "array") return mine.every((kid, i) => alike(kid, theirs[i]!, rules));
+  const byKey = new Map(theirs.map((kid) => [kid.key, kid]));
+  return mine.every((kid) => {
+    const other = byKey.get(kid.key);
+    return !!other && alike(kid, other, rules);
+  });
+}
+
+/** Items only the tolerance makes equal, from anywhere in the other array */
+function linkNear(a: Value[], b: Value[], links: Links, used: Set<number>, rules: Rules) {
+  const left = a.map((_, i) => i).filter((i) => !links.has(i));
+  const right = b.map((_, j) => j).filter((j) => !used.has(j));
+  if (left.length * right.length > CROSS_LIMIT) return;
+  for (const i of left) {
+    const j = right.find((n) => !used.has(n) && alike(a[i]!, b[n]!, rules));
+    if (j === undefined) continue;
+    links.set(i, j);
+    used.add(j);
+  }
+}
 
 /** Every item is an object with its own value for the field */
 export function identifies(items: Value[], field: string) {
@@ -142,18 +182,18 @@ export function stableLinks(links: Links): Set<number> {
 /** How likely two items are one item that changed; 0 means they are not */
 function similarity(a: Value, b: Value, rules: Rules): number {
   if (a.id === b.id) return 1;
+  if (near(a, b, rules)) return 0.99;
   if (a.type === "object" && b.type === "object") {
     const mine = a.kids!.filter((kid) => counts(kid, rules));
-    const other = new Map(
-      b.kids!.filter((kid) => counts(kid, rules)).map((kid) => [kid.key, kid.id]),
-    );
+    const other = new Map(b.kids!.filter((kid) => counts(kid, rules)).map((kid) => [kid.key, kid]));
     const keys = new Set([...mine.map((kid) => kid.key), ...other.keys()]).size;
     let shared = 0;
     let equal = 0;
     for (const kid of mine) {
       if (!other.has(kid.key)) continue;
       shared++;
-      if (other.get(kid.key) === kid.id) equal++;
+      const match = other.get(kid.key)!;
+      if (match.id === kid.id || near(kid, match, rules)) equal++;
     }
     if (!keys) return 1;
     return shared / keys < 0.5 ? 0 : 0.1 + (0.9 * equal) / keys;
@@ -256,6 +296,8 @@ function linkItems(a: Value[], b: Value[], rules: Rules, field: string | null): 
     used,
   );
 
+  if (rules.tolerance) linkNear(a, b, links, used, rules);
+
   const anchors = [...stableLinks(links)].sort((x, y) => x - y);
   let lastA = -1;
   let lastB = -1;
@@ -328,7 +370,7 @@ function pairUp(
     kids: null,
   };
   if (pair.typeChanged || !a.kids || !b.kids) {
-    pair.status = a.id === b.id ? "same" : "changed";
+    pair.status = a.id === b.id || near(a, b, rules) ? "same" : "changed";
     return pair;
   }
 

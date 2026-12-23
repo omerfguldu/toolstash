@@ -16,6 +16,9 @@ const rules: Rules = {
   ignored: [],
   structureOnly: false,
   nullMissing: false,
+  ignoreCase: false,
+  ignoreSpace: false,
+  tolerance: "",
 };
 
 function diff(a: unknown, b: unknown, changes: Partial<Rules> = {}) {
