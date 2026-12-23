@@ -1,5 +1,5 @@
 /** The same document with the keys of every object in order. Works on tokens, so values keep their exact text. */
-import { decodeString, type Token } from "../../../lib/json/tokens.ts";
+import { decodeString, type Token } from "./tokens.ts";
 
 interface Frame {
   open: Token;

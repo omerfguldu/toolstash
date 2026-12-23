@@ -29,7 +29,7 @@ Vite, React, TypeScript, Tailwind v4, shadcn/ui on Base UI, CodeMirror 6.
 3. Palette commands: `useToolCommands("<id>", ...)`.
 4. The tool stays mounted when hidden: window or document listeners only while `active`.
    Every tool calls `useIncoming`, or a dropped file would replace the page.
-5. Use one of the screen templates in DESIGN.md: two-pane, file convert, request and result.
+5. Use one of the screen templates in DESIGN.md: two-pane, file convert, request and result, compare.
    Start with `Toolbar`, which also shows the tool's name.
 6. Keep the logic free of the DOM, test it with `*.test.ts` (relative imports with `.ts`),
    and move heavy work to a worker.

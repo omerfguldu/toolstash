@@ -159,6 +159,8 @@ sizes:
   pane-min: 320px
   palette-width: 640px
   palette-row: 40px
+  compare-gutter: 28px
+  compare-inputs: 240px
 
 motion:
   ease-out: "cubic-bezier(0.23, 1, 0.32, 1)"
@@ -419,7 +421,7 @@ Single screen, no scrolling page. The app shell fills the viewport.
 │ mark · name ▯ │ ┌ panel ───────────────────────────────────────────┐ │
 │ search  Ctrl K│ │ tool name │ controls                    actions  │ │
 │  Pinned       │ │──────────────────────────────────────────────────│ │
-│  category     │ │ tool area (one of three screen templates)        │ │
+│  category     │ │ tool area (a screen template)                    │ │
 │    tool       │ │──────────────────────────────────────────────────│ │
 │ ───────────── │ │ status bar                                       │ │
 │ Settings      │ └──────────────────────────────────────────────────┘ │
@@ -450,15 +452,16 @@ Toolstash grows one tool at a time and can hold any kind of tool, so navigation 
 
 ### Screen templates
 
-Every tool uses one of three templates inside the tool area. A new template is added here before it is built.
+Every tool uses one of four templates inside the tool area. A new template is added here before it is built.
 
 Every template lives inside the panel and starts with the toolbar, which carries the tool's name.
 
 | Template | For | Structure | States |
 |---|---|---|---|
-| **A. Two-pane** | text in, text out (JSON, Base64, diff) | toolbar, input pane, output pane, status bar | empty, valid, error, large input |
+| **A. Two-pane** | text in, text out (JSON, Base64) | toolbar, input pane, output pane, status bar | empty, valid, error, large input |
 | **B. File convert** | files in, files out (image, document converters) | drop zone, then a file list with per-file format, progress and download; action bar with the primary button | empty, queued, converting, done, partial error |
 | **C. Request and result** | a URL or short form in, a result out (downloaders, lookups) | centred column up to `{sizes.content-max}`: one labelled field with the primary button, result card below | idle, loading, result, error |
+| **D. Compare** | two documents in, their differences out (JSON compare) | two input panes above one aligned result, status bar | empty, one side filled, identical, different, one side invalid, large input |
 
 Shared rules: at most one filled primary button per view (in B and C it is the main action, "Convert / Dönüştür" or "Get / Getir"); errors state what happened and what to do next; long work shows real progress and can be cancelled; files and pasted content stay in the browser unless the tool says, on screen, that it sends them to a server.
 
@@ -471,6 +474,28 @@ Shared rules: at most one filled primary button per view (in B and C it is the m
 - **Action bar** (48px, at the foot of the list): file count, converted and failed counts, total saving, overall progress while working; "Add files", then "Cancel all" while working or "Download all" otherwise. Downloads are one file at a time, not a zip.
 - **Motion:** rows enter one after another, the progress bar fills smoothly, and a badge, button or error that appears in a row fades in.
 - **Behaviour:** a changed setting puts finished rows back in the queue, so a shown size always matches the settings. JPEG fills transparency with white. A GIF keeps its first frame only, and the row says so.
+
+**JSON compare** (the first Compare screen, `/diff`, category Formatters; "JSON compare / JSON karşılaştırma"). It compares structure, not text: key order, indentation and line breaks never count as a difference. The two sides are "Source / Kaynak" and "Target / Hedef", never "old" and "new": they are not always two moments of one document. What is only in the target is "added".
+
+- **Layout:** one screen, inputs above and result below. Under the toolbar a file line (36px) names both sides and serves as the header of the result: side name, file name, size, "Valid" or "Error", "Open file" while the inputs are on screen, the "Swap sides" icon button over the centre gap, and at the right the difference count, previous and next, and the "Inputs / Girdiler" toggle.
+- **Inputs:** two editors beside a `{sizes.compare-gutter}` gap. Until both sides can be read they fill the tool area. Then they fold away when a whole side arrived at once (paste into an empty side, drop, open, sample), never while someone types. Opened again they are `{sizes.compare-inputs}` high, resizable by the line under them (remembered), with the result below. An invalid side shows the error card with Repair, as in the JSON tool, and the last result stays at 50% opacity.
+- **Incoming:** a paste outside a field fills the empty side, the source first; with both full it replaces the target and offers Undo. Two files dropped together fill both.
+- **Empty state:** each side asks for its JSON. The two headlines stand at the same height, so both carry the same hint line (unseen on the target).
+- **Comparing** starts by itself once both sides are valid, so there is no primary button. Numbers are compared exactly as written values, never through floating point; a changed type (`"5"` to `5`) is named at the end of its row.
+- **Matching:** object members by key; array items by an identity field (`id`, `key`, `name`, found automatically or chosen), otherwise by similar content, otherwise by position. An item that changed place is marked as moved.
+- **Aligned view** (the default): two read-only columns of formatted JSON with line numbers, scrolling as one. Matched lines share a row; where one side has nothing, its row is an empty `canvas` filler. Keys follow the order of the source, or A to Z. Above 1500 lines no line wraps.
+- **Difference marks:** a row tint and a sign in the gutter, never colour alone. Added: `success-soft` and `+`. Removed: `error-soft` and `−`. Changed: `warning-soft` and `~`. Moved: `surface-sunken` and `↕`, with the index on each side in `caption`. Inside a changed string the differing characters carry the row's semantic colour at 22% alpha.
+- **Text on tinted rows:** line numbers, notes, punctuation and `null` step up to `ink-secondary`, and marked characters take `ink`. Without this, contrast falls under 4.5:1.
+- **Unchanged runs** keep three lines of context and fold into one row, "{n} unchanged lines / {n} değişmeyen satır", which opens on click. Once fields can be ignored, a fold that hides some says so ("{n} hidden lines, {m} ignored / {n} satır gizli, {m} yok sayılan"): an ignored difference is not "unchanged". "Only differences / Yalnız farklar" folds or shows them all. With no differences at all, the result says so and offers "Show everything".
+- **Moving between differences:** previous and next buttons with a "3 / 12" count, and `Shift+F8` / `F8`. A row's "more" button (hover and focus; on touch on the first row of each difference) offers Copy path, Copy source value, Copy target value, Show in input and Ignore this field. Arrow keys move between rows, Enter opens the menu.
+- **Toolbar:** segmented Aligned | List, the "Only differences" toggle and a "Rules / Kurallar" popover on the left; a Copy menu and Clear on the right. The toggle is a secondary button with a check; pressed, it takes `surface-sunken` and `hairline-strong`.
+- **Rules popover** (300px, remembered): Ignore order, Keys A to Z, Match items by, Ignored fields (removable chips), Structure only (keys and types, not values: finds missing translations), Treat null as missing. Checkboxes are 16px, `xs` radius, `primary` when ticked.
+- **List view:** one row per difference (path, kind, old value, new value) in the table style, filtered by kind.
+- **Copy menu** (240px): Markdown report (with "Mask values"), JSON Patch (RFC 6902, with `move` for moved items, also as a download), Source sorted, Target sorted. A sorted copy orders keys A to Z, plain arrays by value and object arrays by the match field; the inputs stay as they are.
+- **Status bar:** when nothing differs, a `badge-valid` "No differences / Fark yok"; otherwise the counts of added, removed, changed and moved, each with its sign. A changed type is part of "changed" and is written so: "3 changed (1 by type) / 3 değişti (1 tanesi tip)". Ignored fields are counted too, so a hidden difference is never silent.
+- **Phone** (below 768px): inputs and result take turns. The inputs are stacked, each with its own file line, the swap button between them and "Show result" at the foot. The result is one column with both line numbers, removed lines above added ones, and notes under their line. The status bar keeps sign and number only. When the Copy menu exists, Rules, Copy and Clear gather into one "more" menu, so the toolbar stays one row.
+- **From the JSON tool:** the palette command "Send to compare / Karşılaştırmaya gönder" fills the empty side.
+- **Later:** choosing a side per difference to build a merged document, applying a pasted patch, and number tolerance and case or whitespace options in Rules.
 
 ## Elevation & Materials
 
@@ -520,7 +545,7 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 **Primary action rule.** At most one `button-primary` per view. In the JSON tool the toolbar has none by default: Biçimlendir / Sıkıştır is a segmented control, and Kopyala is `button-secondary`. In the JSON tool the only filled accent button is **Onar**, because it is the one thing that needs a decision.
 
-**Segmented control** (Biçimlendir | Sıkıştır): sunken track, selected segment is a raised `surface` chip with hairline. Switching is instant, no sliding indicator.
+**Segmented control** (Biçimlendir | Sıkıştır): sunken track, selected segment is a raised `surface` chip with hairline that slides to the new choice (see Motion).
 
 **Panes.** A pane is a part of the panel, without border or radius of its own; a hairline divides two panes. Header (36px, hairline below) shows a sentence-case label ("Girdi", "Çıktı") in `ink-muted`, with the view switcher on the output side ("Metin" / "Ağaç" / "Tablo" / "TypeScript" as a quiet menu). Pane body is the editor. While focus is in a pane, its label turns `ink`.
 
@@ -534,7 +559,7 @@ Radius scales with the size of the surface; one radius is never applied everywhe
 
 **Status bar** (28px, at the foot of the panel, hairline above): left, a `badge-valid` ("Geçerli JSON") or error summary; then size before and after, key count and depth as plain `caption` items separated by space (no dots, no arrows). Right: encoding. Numbers use tabular figures. Below 640px depth, encoding and the large-input note are hidden so the bar stays on one line.
 
-**Command palette** (`⌘K` on macOS, `Ctrl+K` elsewhere): in dark it sits on `dark-surface-raised` so it separates from the panes. 640px wide, `xl` radius, level 3, translucent material, 14vh from the top. Search field on top (`palette-input`), results grouped with a quiet `small` group label: Görünüm, Dönüştür, Eylemler, Araçlar, Tema. Rows are 40px; the active row uses `accent-soft` background and `accent-text`. Each row may end with a `kbd` hint. Opens and closes instantly (see Motion). Below 768px the keyboard-hint footer and the "Enter" badge on the active row are hidden.
+**Command palette** (`⌘K` on macOS, `Ctrl+K` elsewhere): in dark it sits on `dark-surface-raised` so it separates from the panes. 640px wide, `xl` radius, level 3, translucent material, 14vh from the top. Search field on top (`palette-input`), results grouped with a quiet `small` group label: Görünüm, Dönüştür, Eylemler, Araçlar, Tema. Rows are 40px; the active row uses `accent-soft` background and `accent-text`. Each row may end with a `kbd` hint. Fades in and out (see Motion). Below 768px the keyboard-hint footer and the "Enter" badge on the active row are hidden.
 
 **Toast:** bottom-centre, level 2, `lg` radius, one line plus optional ghost action. Auto-dismiss 4s, pause on hover.
 
@@ -589,6 +614,8 @@ Rules: all strings come from one dictionary keyed by role; numbers and sizes are
 | Pinning | Pin this tool, Unpin this tool | Bu aracı sabitle, Sabitlemeyi kaldır |
 | JWT | Token, Decoded, Paste a token here, Times, Issued, Valid from, Expires, Expired, Not yet valid, Active, No expiry, Signature not verified | Token, Çözülmüş, Token'ı buraya yapıştır, Zamanlar, Oluşturulma, Geçerlilik başlangıcı, Bitiş, Süresi dolmuş, Henüz geçerli değil, Geçerli, Bitiş tarihi yok, İmza doğrulanmadı |
 | Base64 / URL | Encode, Decode, Swap, Paste text here, URL-safe Base64, Keep URL structure | Kodla, Çöz, Yer değiştir, Metni buraya yapıştır, URL uyumlu Base64, URL yapısını koru |
+| JSON compare | Source, Target, Inputs, Show result, Swap sides, Aligned, List, Only differences, Rules, Ignore order, Keys A to Z, Match items by, Ignored fields, Structure only, Treat null as missing, No differences, {n} unchanged lines | Kaynak, Hedef, Girdiler, Sonucu göster, Tarafları değiştir, Hizalı, Liste, Yalnız farklar, Kurallar, Sırayı yok say, Anahtarlar A'dan Z'ye, Eşleştirme alanı, Yok sayılan alanlar, Yalnız yapı, null'u eksik say, Fark yok, {n} değişmeyen satır |
+| Difference kinds | Added, Removed, Changed, Moved, Type changed | Eklendi, Silindi, Değişti, Taşındı, Tip değişti |
 
 ## Motion
 
@@ -615,8 +642,12 @@ Motion is a requirement of this design, not an extra. It is soft, short and neve
 | Progress bar | the fill grows smoothly | 240ms | `ease-out` |
 | Toast | slide 8px + fade; exits the way it entered | `slow` 220ms | `ease-out` |
 | Error card | fade + 4px rise | `base` 160ms | `ease-out` |
+| Unfolded lines in a comparison | fade in; the rows below are placed at once | `base` 160ms | `ease-out` |
+| Jump to a difference | the result glides to it and its row is ringed in `accent-text`, the ring fading out | `slow` 220ms | `ease-out` |
+| Swapping sides | both inputs and the result fade across | `base` 160ms | `ease-out` |
+| Compare inputs open / fold | the height changes and the result follows; not while the line is dragged | `panel` 260ms | `ease-drawer` |
 
-**Rules:** transitions, not keyframes, for anything that can fire twice in a second. Move with `transform`, `translate`, `scale` and `opacity`; the only layout properties allowed to move are the sidebar's width (with the panel's margin beside it), the room for the toolbar's sidebar buttons, the size of a sliding highlight and a progress fill. Never `scale(0)`. UI stays under 300ms. Never delay input: focus and typing work while something is still arriving. Hover effects only under `@media (hover: hover) and (pointer: fine)`. With `prefers-reduced-motion: reduce`, keep the fades and drop sliding, rising and scaling.
+**Rules:** transitions, not keyframes, for anything that can fire twice in a second. Move with `transform`, `translate`, `scale` and `opacity`; the only layout properties allowed to move are the sidebar's width (with the panel's margin beside it), the room for the toolbar's sidebar buttons, the height of the compare inputs, the size of a sliding highlight and a progress fill. Never `scale(0)`. UI stays under 300ms. Never delay input: focus and typing work while something is still arriving. Hover effects only under `@media (hover: hover) and (pointer: fine)`. With `prefers-reduced-motion: reduce`, keep the fades and drop sliding, rising and scaling.
 
 ## Editor (CodeMirror 6)
 

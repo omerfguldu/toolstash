@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readJson } from "../../../lib/json/tokens.ts";
+import { buildTree } from "../../../lib/json/tree.ts";
 import { applyEdit, formatDocument, jsonPath, pathsOf, valueAt, type Edit } from "./edit.ts";
 import { parsePath } from "./jsonpath.ts";
-import { buildTree } from "./tree.ts";
 import { treeRows } from "./views.ts";
 
 const key = (name: string, nth = 0) => ({ key: name, nth });

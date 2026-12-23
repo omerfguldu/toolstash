@@ -13,7 +13,8 @@ export interface Token {
 
 export interface ParsedJson {
   ok: true;
-  toks: Token[];
+  /** `p` is where the token starts in the source */
+  toks: (Token & { p: number })[];
   keys: number;
   depth: number;
 }

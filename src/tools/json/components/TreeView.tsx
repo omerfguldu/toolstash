@@ -1,6 +1,8 @@
 import { ChevronRightIcon, EllipsisIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useRowWindow } from "@/components/useRowWindow";
+import { valueColour } from "@/components/valueColour";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { fill, formatNumber, type Lang } from "@/lib/i18n";
 
@@ -9,8 +11,6 @@ import type { TreeRow } from "../engine/views";
 import type { JsonStrings } from "../strings";
 import { InlineInput } from "./InlineInput";
 import { RowMenu } from "./RowMenu";
-import { useRowWindow } from "./useRowWindow";
-import { valueColour } from "./valueColour";
 
 // The row heights of the classes below, for the windowing
 const ROW = 28;

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 interface Props {
   title: string;
-  hint: string;
+  hint: ReactNode;
   /** Quiet links under the text */
   children?: ReactNode;
 }

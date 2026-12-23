@@ -1,5 +1,5 @@
 /** Turns a parse failure into plain terms: a message key and the range to underline. */
-import type { ParseFailure } from "../../../lib/json/tokens.ts";
+import type { ParseFailure } from "./tokens.ts";
 
 export type ErrorCode =
   | "eCommaBracket"
@@ -78,4 +78,28 @@ export function explain(text: string, r: ParseFailure): Explanation {
     return say(unknown ? "eOther" : "eWord", at, end, word);
   }
   return say(ch === "]" || ch === "}" || ch === "," ? "eValue" : "eOther", at, at + 1);
+}
+
+export interface JsonError extends Explanation {
+  line: number;
+  column: number;
+  /** The engine's own message, shown under "details" */
+  detail: string;
+}
+
+/** Where reading stopped and why, in the terms of the error card */
+export function locateError(text: string, failure: ParseFailure): JsonError {
+  const before = text.slice(0, failure.at);
+  let detail = "";
+  try {
+    JSON.parse(text);
+  } catch (e) {
+    detail = (e as Error).message;
+  }
+  return {
+    ...explain(text, failure),
+    line: before.split("\n").length,
+    column: failure.at - before.lastIndexOf("\n"),
+    detail,
+  };
 }

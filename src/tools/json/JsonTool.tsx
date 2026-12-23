@@ -29,6 +29,7 @@ import { usePreferences } from "@/app/preferences";
 import { InputEditor, replaceDoc } from "@/components/editor/InputEditor";
 import { OutputEditor } from "@/components/editor/OutputEditor";
 import { EmptyState } from "@/components/EmptyState";
+import { JsonErrorCard } from "@/components/JsonErrorCard";
 import { Pane } from "@/components/Pane";
 import { TwoPane } from "@/components/TwoPane";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,6 @@ import { hasMod } from "@/lib/platform";
 import { load, save } from "@/lib/storage";
 import type { ToolProps } from "@/tools/types";
 
-import { ErrorCard } from "./components/ErrorCard";
 import { QueryBar } from "./components/QueryBar";
 import { StatusBar } from "./components/StatusBar";
 import { TableView } from "./components/TableView";
@@ -425,7 +425,7 @@ export default function JsonTool({ active }: ToolProps) {
                 </EmptyState>
               )}
               {cardOpen && failure && (
-                <ErrorCard
+                <JsonErrorCard
                   error={failure.error}
                   canRepair={!!failure.repair}
                   onRepair={repair}

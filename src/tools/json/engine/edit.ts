@@ -3,14 +3,13 @@
  * text (big integers, trailing zeros, escapes). The result is laid out again with the given indent.
  */
 import { joinLines, toLines } from "../../../lib/json/format.ts";
+import { jsonPath, type Path, type Segment } from "../../../lib/json/path.ts";
+import { sortKeys } from "../../../lib/json/sort.ts";
 import { decodeString, readJson, type Token } from "../../../lib/json/tokens.ts";
-import { sortKeys } from "./sort.ts";
-import { buildTree, type Node } from "./tree.ts";
+import { buildTree, type Node } from "../../../lib/json/tree.ts";
 import type { TreeRow } from "./views.ts";
 
-/** An array index, or the nth member with a key (documents may repeat keys) */
-export type Segment = number | { key: string; nth: number };
-export type Path = Segment[];
+export { jsonPath, type Path, type Segment };
 
 export type Edit =
   | { type: "set"; path: Path; source: string }
@@ -72,16 +71,6 @@ export function pathsOf(rows: TreeRow[]): Path[] {
     return path;
   });
 }
-
-/** The path as a JSONPath, the way the query bar reads it */
-export const jsonPath = (path: Path) =>
-  path.reduce<string>((out, segment) => {
-    if (typeof segment === "number") return `${out}[${segment}]`;
-    const { key } = segment;
-    return /^[A-Za-z_$][\w$]*$/.test(key)
-      ? `${out}.${key}`
-      : `${out}['${key.replace(/['\\]/g, "\\$&")}']`;
-  }, "$");
 
 const lay = (toks: Token[], indent: string) => joinLines(toLines(toks), indent);
 

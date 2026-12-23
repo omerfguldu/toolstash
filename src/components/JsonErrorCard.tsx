@@ -1,22 +1,22 @@
 import { ChevronRightIcon } from "lucide-react";
 
-import { ErrorCard as Card } from "@/components/ErrorCard";
+import { ErrorCard } from "@/components/ErrorCard";
 import { Button } from "@/components/ui/button";
 import { fill } from "@/lib/i18n";
-
-import type { JsonError } from "../engine/process";
-import type { JsonStrings } from "../strings";
+import type { JsonErrorStrings } from "@/lib/json/errorStrings";
+import type { JsonError } from "@/lib/json/explain";
 
 interface Props {
   error: JsonError;
   canRepair: boolean;
   onRepair: () => void;
-  t: JsonStrings;
+  t: JsonErrorStrings;
 }
 
-export function ErrorCard({ error, canRepair, onRepair, t }: Props) {
+/** Why the JSON cannot be read, where, and the offer to repair it */
+export function JsonErrorCard({ error, canRepair, onRepair, t }: Props) {
   return (
-    <Card
+    <ErrorCard
       title={fill(t.location, { line: error.line, column: error.column })}
       action={
         <Button onClick={onRepair} disabled={!canRepair}>
@@ -35,6 +35,6 @@ export function ErrorCard({ error, canRepair, onRepair, t }: Props) {
           <p className="mt-1 type-code break-words">{error.detail}</p>
         </details>
       )}
-    </Card>
+    </ErrorCard>
   );
 }

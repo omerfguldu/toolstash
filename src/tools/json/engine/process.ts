@@ -1,19 +1,20 @@
+/** Everything the screen needs for one piece of input and one set of options. Runs in a worker. */
+import { locateError, type JsonError } from "../../../lib/json/explain.ts";
 import { joinLines, joinTokens, toLines } from "../../../lib/json/format.ts";
+import { repairJson } from "../../../lib/json/repair.ts";
+import { sortKeys } from "../../../lib/json/sort.ts";
 import {
   readJson,
   type ParseFailure,
   type ParsedJson,
   type Token,
 } from "../../../lib/json/tokens.ts";
-/** Everything the screen needs for one piece of input and one set of options. Runs in a worker. */
-import { explain, type Explanation } from "./explain.ts";
+import { buildTree, type Node } from "../../../lib/json/tree.ts";
 import { parsePath, queryJson } from "./jsonpath.ts";
-import { repairJson } from "./repair.ts";
-import { sortKeys } from "./sort.ts";
-import { buildTree, type Node } from "./tree.ts";
 import { typesText } from "./typescript.ts";
 import { tableOf, treeRows, type Table, type TreeRow } from "./views.ts";
 
+export type { JsonError };
 export type View = "text" | "tree" | "table" | "ts";
 export type Mode = "format" | "minify";
 export type Indent = "2" | "4" | "tab";
@@ -34,13 +35,6 @@ export interface Stats {
   depth: number;
 }
 
-export interface JsonError extends Explanation {
-  line: number;
-  column: number;
-  /** The engine's own message, shown under "details" */
-  detail: string;
-}
-
 export interface Output {
   /** What Copy and Download use. "" when a query matched nothing. */
   text: string;
@@ -59,24 +53,7 @@ const byteSize = (s: string) => new TextEncoder().encode(s).length;
 export const unitOf = (indent: Indent) => (indent === "tab" ? "\t" : " ".repeat(Number(indent)));
 
 function describe(text: string, failure: ParseFailure): Result {
-  const explanation = explain(text, failure);
-  const before = text.slice(0, failure.at);
-  let detail = "";
-  try {
-    JSON.parse(text);
-  } catch (e) {
-    detail = (e as Error).message;
-  }
-  return {
-    status: "error",
-    error: {
-      ...explanation,
-      line: before.split("\n").length,
-      column: failure.at - before.lastIndexOf("\n"),
-      detail,
-    },
-    repair: repairJson(text),
-  };
+  return { status: "error", error: locateError(text, failure), repair: repairJson(text) };
 }
 
 /** Keeps the last parsed document, so changing a view or an option does not read the input again. */

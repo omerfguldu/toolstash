@@ -3,7 +3,7 @@
  * No expression evaluation, so a path can never run code.
  */
 import type { Token } from "../../../lib/json/tokens.ts";
-import type { Node } from "./tree.ts";
+import type { Node } from "../../../lib/json/tree.ts";
 
 export type Step = { deep: boolean } & (
   | { all: true }

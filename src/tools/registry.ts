@@ -1,4 +1,11 @@
-import { BinaryIcon, BracesIcon, ImageIcon, KeyRoundIcon, ShapesIcon } from "lucide-react";
+import {
+  BinaryIcon,
+  BracesIcon,
+  GitCompareArrowsIcon,
+  ImageIcon,
+  KeyRoundIcon,
+  ShapesIcon,
+} from "lucide-react";
 
 import type { ToolDefinition } from "./types";
 
@@ -11,6 +18,14 @@ export const tools: readonly [ToolDefinition, ...ToolDefinition[]] = [
     icon: BracesIcon,
     name: { en: "JSON", tr: "JSON" },
     load: () => import("./json/JsonTool"),
+  },
+  {
+    id: "diff",
+    path: "/diff",
+    category: "formatters",
+    icon: GitCompareArrowsIcon,
+    name: { en: "JSON compare", tr: "JSON karşılaştırma" },
+    load: () => import("./diff/DiffTool"),
   },
   {
     id: "image",

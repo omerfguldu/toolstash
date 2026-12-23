@@ -1,5 +1,5 @@
 /** The values of a document as nodes that point back into its tokens. */
-import { decodeString, type Token } from "../../../lib/json/tokens.ts";
+import { decodeString, type Token } from "./tokens.ts";
 
 export interface Node {
   /** First and last token of the value */

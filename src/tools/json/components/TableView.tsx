@@ -3,11 +3,11 @@
 import { useRef } from "react";
 
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useRowWindow } from "@/components/useRowWindow";
+import { valueColour } from "@/components/valueColour";
 
 import type { Table } from "../engine/views";
 import type { JsonStrings } from "../strings";
-import { useRowWindow } from "./useRowWindow";
-import { valueColour } from "./valueColour";
 
 const ROW = 28;
 
